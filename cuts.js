@@ -1,0 +1,165 @@
+/* What each cut is, how tender it is, and how to cook it.
+ * Written by hand and checked against the sources listed at the bottom.
+ *   t      1 very tender ... 5 very tough (raw, before cooking)
+ *   cook   method -> 2 best choice, 1 also works
+ */
+window.LEVELS = ['', 'Very tender', 'Tender', 'Medium', 'Tough', 'Very tough'];
+
+window.METHODS = {
+  grill:  { name: 'Grill or broil', about: 'Fast, very hot, dry heat. It browns the outside but does not soften tough meat, so use it for tender or thin cuts.', how: ['Pat the meat dry and get the grill very hot.', 'Most steaks: 3 to 5 minutes a side for 1 inch. Thin Miami ribs: 2 to 4 minutes a side.', 'Rest 3 minutes or more, then slice across the grain.'] },
+  pan:    { name: 'Pan-sear', about: 'The indoor version of the grill. Best for boneless steaks that lie flat.', how: ['Heat a heavy pan until it just smokes, with a little oil.', 'Sear 3 to 5 minutes a side for a 1 inch steak. Finish steaks over 1½ inches in the oven.', 'Rest, then slice across the grain.'] },
+  stir:   { name: 'Stir-fry', about: 'Thin strips over high heat. Slicing thinly across the grain is what makes a lean, firm cut pleasant to eat.', how: ['Slice thin, across the grain.', 'Cook in small batches for 1 to 3 minutes, so the strips brown and do not steam.'] },
+  roast:  { name: 'Oven roast', about: 'Dry oven heat, for large pieces that are already tender.', how: ['Brown the outside, then roast at 325°F (165°C) until a thermometer in the middle says it is done.', 'Lean roasts such as silver tip are best medium-rare, and dry out past medium.', 'Rest 15 minutes and carve thinly across the grain.'] },
+  braise: { name: 'Braise or pot roast', about: 'Covered, with some liquid, for hours. The heat slowly melts tough collagen into gelatine, so the hardest cuts end up the softest.', how: ['Brown the meat, then add liquid about a third of the way up.', 'Cover and cook at 300 to 325°F (150 to 165°C) for 2½ to 4 hours.', 'It is ready when a fork slides in easily, not when the clock says so.'] },
+  slow:   { name: 'Stew, cholent or slow cooker', about: 'Pieces cooked gently under liquid. Choose meat with some fat and collagen, because lean pieces go dry.', how: ['Brown first for more flavour.', 'Stew: 2 to 3 hours at a gentle simmer. Cholent: 8 hours or overnight on low.', 'Keep it covered with liquid.'] },
+  simmer: { name: 'Simmer', about: 'Just below a boil, in plenty of water. For pickled meat, tongue, and bones for stock.', how: ['Cover with cold water and bring up slowly. Small bubbles only, never a hard boil.', 'Pickled meat and tongue: about 1 hour a pound, until fork-tender.', 'Stock bones: 4 to 8 hours.'] },
+  smoke:  { name: 'Smoke', about: 'Very low heat for most of a day. For big, fatty, tough pieces.', how: ['Hold the smoker around 225 to 250°F (107 to 121°C).', 'Large briskets and rib racks need many hours. Cook until a probe slides in with no resistance.', 'Rest at least 30 minutes before slicing.'] },
+};
+
+window.CUTS = {
+  'head': { name: 'Head', fr: 'Joue et langue', t: 5, where: 'The cheek is the chewing muscle. The tongue is one long muscle with a thick skin.',
+    why: 'Both work all day, so they are full of collagen. Cooked slowly they turn silky.', cook: { braise: 2, simmer: 2, slow: 1 },
+    time: 'Cheek: braise 3 to 4 hours. Tongue: simmer about 1 hour a pound, usually 3 to 4 hours.', avoid: 'Grilling or roasting from raw.', tip: 'Peel the tongue while it is still warm. Once cold, the skin sticks.' },
+  'neck': { name: 'Neck', fr: 'Cou', t: 5, where: 'Between the head and the shoulder.',
+    why: 'The neck muscle came out toughest of all in a ranking of 40 beef muscles. It also has a lot of flavour.', cook: { braise: 2, slow: 2, simmer: 2 },
+    time: 'Braise or simmer, covered, 2 to 4 hours.', avoid: 'Any quick, dry heat.', tip: 'Strain the liquid and use it. It sets to a jelly because of all the gelatine.' },
+  'chuck': { name: 'Chuck', fr: 'Palette', t: 4, where: 'The upper shoulder, from the neck back to the fifth rib.',
+    why: 'Many muscles meet here, so it is mixed. Most are tough but well marbled. A few, like the Denver, are tender enough to grill.', cook: { braise: 2, slow: 2, roast: 1, grill: 1, pan: 1 },
+    time: 'Roasts: braise 3 to 4 hours. Denver and other small steaks: 3 to 5 minutes a side.', avoid: 'Dry-roasting French, brick or square roast.', tip: 'The closer to the rib, the softer it is. Chuck eye is the next thing to a ribeye.' },
+  'chuck-flanken': { name: 'Chuck flanken', fr: 'Flanken de palette', t: 4, where: 'The ends of the first five ribs, under the chuck.',
+    why: 'Rich, layered meat on the bone. Flanken means it is cut across the bones.', cook: { braise: 2, slow: 2, simmer: 1 },
+    time: 'Braise 2½ to 3 hours, or cook overnight in cholent.', avoid: 'Grilling thick pieces.', tip: 'Cook a day ahead and lift the set fat off the top.' },
+  'rib': { name: 'Rib', fr: 'Côte', t: 1, where: 'Along the back, ribs six to twelve.',
+    why: 'These muscles hold the back up and hardly move, so they stay soft. This is the most tender part of a kosher cow.', cook: { grill: 2, pan: 2, roast: 2 },
+    time: 'Steaks: 3 to 5 minutes a side for 1 inch. Standing roast: about 15 to 20 minutes a pound at 325°F.', avoid: 'Braising the steaks. Long cooking wastes them.', tip: 'One exception: the top of the rib (rib deckle) is tough and needs a braise.' },
+  'shoulder': { name: 'Shoulder', fr: 'Épaule', t: 3, where: 'The upper front leg, below the chuck.',
+    why: 'Lean and firm. The thick centre muscle is fairly tender if it stays pink and is sliced thinly. The mock tender and eye roast are tough, whatever the names suggest.', cook: { roast: 2, grill: 1, stir: 2, braise: 2, slow: 1, pan: 1 },
+    time: 'London broil: 5 to 7 minutes a side. Silver tip: roast to medium-rare. Eye roast: braise 3 hours.', avoid: 'Taking lean roasts and steaks past medium.', tip: 'London broil is a way of cooking, not a muscle: grill hot, slice thin across the grain.' },
+  'minute-roast': { name: 'Minute roast', fr: 'Rôti minute', t: 2, where: 'A flat muscle lying on the shoulder blade. The same muscle is sold as flat iron, top blade and oyster steak.',
+    why: 'One of the most tender muscles on the whole animal, with a line of gristle through the middle.', cook: { grill: 2, pan: 2, roast: 2, braise: 1 },
+    time: 'Steaks: 3 to 4 minutes a side. Whole: roast to medium-rare, or braise until the gristle melts.', avoid: 'Cooking whole to well done without liquid.', tip: 'Split along the gristle it becomes two flat iron steaks with no chew at all.' },
+  'brisket': { name: 'Brisket', fr: 'Poitrine', t: 5, where: 'The chest, between the front legs.',
+    why: 'It carries much of the animal’s weight. First cut is lean and slices neatly. Second cut is fattier and falls into shreds.', cook: { braise: 2, smoke: 2, simmer: 1, slow: 1 },
+    time: 'Braise 3 to 4 hours for 4 to 5 pounds. Pickled: simmer about 1 hour a pound.', avoid: 'Grilling, or stopping early. Half-done brisket is the toughest.', tip: 'Slice across the grain. It is easier cold, then reheat it in the sauce.' },
+  'shank': { name: 'Shank', fr: 'Jarret', t: 5, where: 'The foreleg, below the shoulder.',
+    why: 'The hardest-working muscle there is. All that collagen makes a thick, glossy sauce.', cook: { braise: 2, slow: 2, simmer: 2 },
+    time: 'Sliced shank: braise 2½ to 4 hours. Whole kolochel: 3 to 4 hours, or overnight in cholent.', avoid: 'Grilling, frying or dry roasting.', tip: 'Butchers disagree on kolochel. Some cut it from the shoulder. Here it is listed as shank, and it cooks the same way.' },
+  'plate-ribs': { name: 'Plate ribs', fr: 'Côtes plates', t: 4, where: 'The long ribs down the side, below the rib steaks.',
+    why: 'Very marbled and rich. The thickness decides the method: thick ribs need hours, thin ones need minutes.', cook: { braise: 2, smoke: 2, grill: 1, slow: 1 },
+    time: 'English ribs and square flanken: braise about 3 hours. Miami ribs: grill 2 to 4 minutes a side.', avoid: 'Grilling thick ribs, or braising thin ones to nothing.', tip: 'English ribs are cut along the bone. Flanken and Miami ribs are cut across it.' },
+  'plate': { name: 'Plate', fr: '', t: 4, where: 'The belly behind the brisket. Also called navel.',
+    why: 'Layers of fat and meat, like a beef version of bacon. The classic cut for pastrami.', cook: { smoke: 2, braise: 2, slow: 2, simmer: 1 },
+    time: 'Raw pastrami: steam or simmer about 1 hour a pound. Cholent pieces: overnight.', avoid: 'Quick grilling of thick pieces.', tip: 'Keep the fat on while it cooks and trim it on the plate.' },
+  'skirt': { name: 'Skirt', fr: 'Bavette', t: 3, where: 'A thin strip inside the lower ribs.',
+    why: 'Loose, long grain and a big beefy taste. Tender or chewy depending on how you slice it.', cook: { grill: 2, pan: 2, stir: 1 },
+    time: 'Very hot grill or pan, 2 to 4 minutes a side. Medium is ideal.', avoid: 'Low heat, and slicing along the grain.', tip: 'Koshering leaves it salty because it is so thin. Taste before you add any salt.' },
+  'hanger': { name: 'Hanger', fr: 'Onglet', t: 2, where: 'Hangs inside the body, behind the last ribs. There is only one in each cow.',
+    why: 'It supports more than it moves, so it is tender, with a deep flavour.', cook: { grill: 2, pan: 2 },
+    time: '3 to 5 minutes a side, very hot, to medium-rare.', avoid: 'Cooking past medium. It turns tough.', tip: 'Take out the strip of gristle down the middle. Go easy on the salt.' },
+  'liver': { name: 'Liver', fr: 'Foie', t: 2, where: 'Inside, behind the ribs.',
+    why: 'Soft, with no grain at all. It goes grainy and dry if overcooked.', cook: { grill: 2 },
+    time: 'Broil until cooked through.', avoid: 'Frying or stewing raw liver in a kosher kitchen.', tip: 'Liver cannot be koshered by salting. It has to be broiled over an open flame, in the proper way. Ask your own rabbi or certifier.' },
+  'bones': { name: 'Bones', fr: 'Os', t: 0, where: 'Shown here along the backbone. Marrow bones come from the legs.',
+    why: 'Marrow bones hold soft, buttery marrow. Knuckle and soup bones give stock its body.', cook: { simmer: 2, roast: 2, slow: 1 },
+    time: 'Marrow bones: roast at 450°F for 15 to 25 minutes. Stock: simmer 4 to 8 hours.', avoid: 'Boiling stock hard. It goes cloudy and greasy.', tip: 'Roast stock bones until brown first, for a darker and deeper soup.' },
+  'oxtail': { name: 'Oxtail', fr: 'Queue de boeuf', t: 5, where: 'The tail, cut between the bones.',
+    why: 'Small bones, plenty of collagen. It gives the richest sauce of any cut.', cook: { braise: 2, slow: 2, simmer: 1 },
+    time: 'Braise 3 to 4 hours.', avoid: 'Stopping at “just tender”. If the meat springs back, it needs longer.', tip: 'Make it the day before, chill, and take off the fat.' },
+  'other': { name: 'Other beef', fr: '', t: 0, where: 'Products the catalogue does not tie to one part of the cow.', why: '', cook: {}, time: '', avoid: '', tip: 'Open a product for its own cooking advice.' },
+};
+window.HIND = { name: 'Hindquarter', t: 0, where: 'The loin, sirloin, flank and round.', why: 'None of these products come from here. The hindquarter is generally not sold as kosher, because it takes a specialist to remove the forbidden sinew and fats.', cook: {}, tip: 'Try a piece further forward.' };
+
+/* Advice for one product. The first line that fits wins, then the cut's own advice.
+ * [cut or *, words in the name, tenderness, methods, what to do] */
+const RULES = [
+  ['*', /tongue/i, 5, 'simmer', 'Simmer about 1 hour a pound until a fork slides in, usually 3 to 4 hours. Peel while warm.', /mock/i],
+  ['*', /mock tongue/i, 0, 'braise slow', 'The name does not say which muscle this is, so treat it as a tough one: braise until fork-tender, about 3 hours.'],
+  ['*', /navel pastrami/i, 4, 'simmer smoke', 'Steam or simmer about 1 hour a pound until fork-tender, or smoke it low and slow. Slice across the grain.'],
+  ['*', /pickled minute/i, 2, 'simmer', 'Rinse, then simmer until fork-tender. Start checking after 2 hours. Slice across the grain.'],
+  ['*', /pickled/i, 5, 'simmer braise', 'Rinse, then simmer gently about 1 hour a pound until fork-tender. Slice across the grain.'],
+  ['*', /chicken/i, 0, 'pan grill', 'This has chicken in it, so cook it to 165°F (74°C) all the way through.'],
+  ['*', /mince|slider|burger/i, 0, 'pan grill', 'Cook to 160°F (71°C) in the middle. Do not press burgers, it squeezes the juice out.'],
+  ['*', /beef fat/i, 0, 'slow', 'Not for eating alone. Add to cholent, or grind into lean mince for juicier burgers.'],
+  ['*', /brisket bone/i, 5, 'simmer slow', 'Simmer 3 to 4 hours for soup, or tuck into a cholent.'],
+  ['*', /neck bones/i, 5, 'braise simmer slow', 'Brown, then braise or simmer, covered, 2 to 4 hours until the meat pulls off.'],
+  ['*', /back bone/i, 2, 'braise roast smoke', 'Not much meat, but tender. Cover and cook at 300°F for 2 to 3 hours, then brown the outside.'],
+  ['*', /marr?ow/i, 0, 'roast simmer slow', 'Roast cut side up at 450°F for 15 to 25 minutes, until the marrow puffs. Or simmer in soup.'],
+  ['*', /\bbones?\b(?! in)/i, 0, 'simmer slow', 'Brown in a hot oven, then simmer 4 to 8 hours for stock.'],
+  ['*', /melt away/i, 2, 'slow braise', 'Minute roast pieces. The gristle melts in a long cholent and the meat goes very soft.'],
+  ['*', /lean chulent/i, 4, 'slow', 'Lean, so keep it well under the liquid. Overnight on low.'],
+  ['*', /flanken (corner|end)|chulent flanken/i, 4, 'slow braise', 'Best in cholent overnight, or braise 2½ to 3 hours.'],
+  ['*', /chulent|shabbos|yapchik/i, 4, 'slow braise', 'Brown, then cook under liquid: 8 hours or overnight on low, or 2 to 3 hours as a stew.'],
+  ['*', /shank stew/i, 5, 'slow braise', 'Brown, then stew 2½ to 3½ hours. The sauce thickens by itself.'],
+  ['*', /stew/i, 4, 'slow braise', 'Brown in batches, then simmer gently 2 to 3 hours.'],
+  ['*', /pepper steak|stir fry/i, 3, 'stir braise', 'Stir-fry thin strips 1 to 3 minutes, or simmer in sauce 1 to 1½ hours until soft. In between, it is chewy.'],
+  ['*', /flank steak/i, 3, 'grill pan', 'Grill very hot to medium-rare, then slice as thin as you can across the grain. A marinade helps.'],
+  ['*', /shank roast|kolochel|kalachel|mock cheek/i, 5, 'braise slow', 'Braise covered 3 to 4 hours, or cook overnight in cholent.'],
+  ['*', /flat iron steak/i, 1, 'grill pan', 'Grill or sear 3 to 4 minutes a side to medium-rare. As soft as a ribeye.'],
+  ['*', /flat iron roast/i, 2, 'roast grill braise', 'Roast to medium-rare and carve across the grain, or braise until the gristle melts.'],
+  ['*', /oyster steak/i, 2, 'grill pan', 'Sear 3 to 4 minutes a side. Cut around the line of gristle in the middle.'],
+  ['shoulder', /tenderi[sz]ed/i, 3, 'pan grill', 'Sear quickly, and turn it at least twice. Cook tenderised steak to 145°F (63°C) all through.'],
+  ['*', /minute steak/i, 2, 'pan grill', 'Sear hot, 2 to 4 minutes a side. Good for sandwiches.'],
+  ['*', /minute roast butterfly/i, 2, 'grill pan', 'Opened flat for the grill: 4 to 6 minutes a side to medium-rare. Slice across the grain.'],
+  ['*', /minute roast/i, 2, 'roast braise', 'Roast to medium-rare and slice thin, or braise 2½ to 3 hours until the gristle melts.'],
+
+  ['shoulder', /eye roast|mock tender/i, 4, 'braise slow', 'Lean and tough. Braise in plenty of sauce about 3 hours, then slice across the grain.'],
+  ['shoulder', /swiss/i, 4, 'braise', 'Brown, then braise in tomato or onion sauce 1½ to 2 hours.'],
+  ['shoulder', /silver tip/i, 3, 'roast', 'Roast to medium-rare, 145°F (63°C), and not past medium. Rest, then carve very thin.'],
+  ['shoulder', /roast/i, 3, 'roast braise', 'Roast to medium-rare and carve thin, or braise about 3 hours. In between, it is dry.'],
+  ['shoulder', /london broil/i, 3, 'grill roast', 'Marinate, then grill 5 to 7 minutes a side to medium-rare. Rest 10 minutes and slice thin across the grain.'],
+  ['shoulder', /./, 3, 'grill pan', 'Marinate if you have time. Sear hot to medium-rare, 3 to 5 minutes a side, and slice thin.'],
+
+  ['rib', /top roast/i, 5, 'braise slow', 'The one tough piece on the rib. Braise about 3 hours until fork-tender.'],
+  ['rib', /bbq ribs/i, 3, 'braise grill', 'Cover and cook at 300°F until tender, about 2 hours, then glaze on a hot grill.'],
+  ['rib', /roast/i, 1, 'roast', 'Roast at 325°F, about 15 to 20 minutes a pound, until 145°F (63°C) inside. Rest 20 minutes.'],
+  ['rib', /thin/i, 1, 'pan grill', 'Very hot, 1 to 2 minutes a side. It overcooks fast.'],
+  ['rib', /tomahawk|cowboy|porterhouse|1\.5/i, 1, 'grill roast pan', 'Thick, so use two heats: sear hot on both sides, then finish in a 350°F oven until 145°F (63°C) inside.'],
+  ['rib', /surprise/i, 1, 'grill pan', 'The flap over the prime rib. Hot and quick, 3 to 4 minutes a side.'],
+  ['rib', /aged/i, 1, 'grill pan', 'Ageing makes it more tender and it cooks faster. Sear 3 to 4 minutes a side, and salt lightly.'],
+  ['rib', /mignon/i, 1, 'pan grill', 'Here this is the eye of the rib, not the hindquarter tenderloin. Sear 3 to 5 minutes a side.'],
+  ['rib', /./, 1, 'grill pan', 'Sear hot, 3 to 5 minutes a side for 1 inch, to medium-rare. Rest 5 minutes.'],
+
+  ['chuck', /denver|new york/i, 2, 'grill pan', 'A tender muscle from under the shoulder blade. Hot and fast to medium-rare, then slice across the grain.'],
+  ['chuck', /deckle/i, 5, 'braise slow', 'Braise about 3 hours until fork-tender. Good for pulled beef.'],
+  ['chuck', /boneless flanken/i, 4, 'braise slow', 'Braise 2½ to 3 hours, or use in cholent.'],
+  ['chuck', /chuck ?eye/i, 3, 'roast braise', 'The softest chuck roast, next to the ribeye. Roast to medium, or braise about 3 hours.'],
+  ['chuck', /chuck steak/i, 4, 'braise grill', 'Best braised 1½ to 2 hours. To grill it, marinate first and slice thin.'],
+  ['chuck', /roast|chuck roll/i, 4, 'braise slow', 'Braise covered 3 to 4 hours. It slices neatly at 3, and shreds at 4.'],
+  ['chuck', /sandwich/i, 3, 'pan grill', 'Thin, so 1 to 2 minutes a side in a very hot pan.'],
+  ['chuck', /./, 3, 'pan grill', 'Sear hot to medium-rare, 3 to 4 minutes a side, and slice across the grain. If it is chewy, braise it next time.'],
+
+  ['plate-ribs', /miami/i, 3, 'grill', 'Cut thin across the bone. Hot grill, 2 to 4 minutes a side.'],
+  ['plate-ribs', /rack|english/i, 4, 'braise smoke', 'Braise about 3 hours, or smoke until a probe slides in easily.'],
+  ['brisket', /1st|first/i, 5, 'braise smoke', 'Lean, so keep it covered. Braise 3 to 4 hours and slice across the grain.'],
+  ['brisket', /2nd/i, 5, 'braise smoke slow', 'Fattier and juicier. Braise 3 to 4 hours, until it shreds.'],
+  ['brisket', /whole/i, 5, 'smoke braise', 'Both cuts in one piece. Smoke low and slow, or braise until a fork slides in. Slice each half across its own grain.'],
+  ['head', /cheek/i, 5, 'braise slow', 'Braise covered 3 to 4 hours, until you can cut it with a spoon.'],
+  ['skirt', /lollipop/i, 3, 'grill pan', 'Rolled on sticks. Grill hot, 4 to 5 minutes a side, until 145°F (63°C) in the centre.'],
+];
+window.advice = (area, p) => {
+  const r = RULES.find(([a, re, , , , not]) => (a === '*' || a === area) && re.test(p.n) && !(not && not.test(p.n)));
+  if (r) return { t: r[2], cook: r[3].split(' '), how: r[4] };
+  const c = CUTS[area]; return { t: c.t, cook: Object.keys(c.cook).filter((m) => c.cook[m] === 2), how: c.time };
+};
+
+window.TEMPS = [
+  ['Steaks and whole roasts', '145°F / 63°C', 'Then rest 3 minutes. Health Canada calls this medium-rare.'],
+  ['Tenderised steak', '145°F / 63°C', 'All the way through, turned at least twice.'],
+  ['Minced beef and burgers', '160°F / 71°C', 'Colour is not a guide. Use a thermometer.'],
+  ['Liver and tongue', '160°F / 71°C', 'Tongue goes well past this before it is tender.'],
+  ['Mince with chicken', '165°F / 74°C', 'The chicken decides.'],
+  ['Leftovers', '165°F / 74°C', 'Hot right through.'],
+  ['Braised cuts', '195 to 205°F / 90 to 96°C', 'Not for safety. This is where collagen has melted and a fork slides in.'],
+];
+window.SOURCES = [
+  ['University of Nebraska: ranking of 40 beef muscles for tenderness', 'https://www.agrireseau.net/bovinsboucherie/documents/Ranking%20of%20Beef%20Muscles%20for%20Tenderness.pdf'],
+  ['Busy in Brooklyn: kosher meat guide', 'https://busyinbrooklyn.com/kosher-meat-guide-cuts-cooking-methods/'],
+  ['Kosher.com: shopping for meat', 'https://www.kosher.com/article/everything-you-need-to-know-when-shopping-for-meat-402'],
+  ['America’s Test Kitchen: guide to brisket', 'https://www.americastestkitchen.com/cooksillustrated/guides/7106-a-guide-to-brisket'],
+  ['America’s Test Kitchen: braised oxtails', 'https://www.americastestkitchen.com/recipes/12639-braised-oxtails'],
+  ['Tasting Table: flanken and English cut short ribs', 'https://tastingtable.com/1337356/when-cook-with-flanken-vs-english-cut-short-ribs'],
+  ['Wikipedia: beef plate', 'https://en.wikipedia.org/wiki/Beef_plate'],
+  ['Common Sense Home: beef tongue', 'https://commonsensehome.com/how-to-cook-beef-tongue/'],
+  ['Pryde Butchery: osso buco', 'https://prydebutchery.com.au/all-about-osso-bucco/'],
+  ['University of Nebraska: safe cooking temperatures', 'https://food.unl.edu/safe-cooking-temperatures/'],
+];

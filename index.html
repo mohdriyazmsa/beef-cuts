@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beef cuts</title>
+<meta name="description" content="Click a part of the cow to see the cut, how tender it is, how to cook it, and every product made from it.">
+<meta name="theme-color" content="#5c8a24">
+<link rel="icon" href="cow/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage" id="stage">
+  <h1 class="unseen">Beef cuts</h1>
+  <picture>
+    <source media="(max-width: 820px)" srcset="cow/field-s.webp">
+    <img class="field" id="field" src="cow/field.webp" alt="" fetchpriority="high">
+  </picture>
+  <img class="poster" id="poster" src="cow/hero.webp" alt="A Hereford cow standing side on" width="1600" height="1000">
+  <canvas id="cow" tabindex="0" role="img" aria-label="The cow. Use the left and right arrow keys to turn it. Every cut is also in the menu."></canvas>
+  <div class="labels" id="labels"></div>
+  <p class="status" id="status" role="status">Loading the cow…</p>
+  <div class="tip" id="tip" hidden></div>
+
+  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="panel">Menu</button>
+  <section class="panel" id="panel" aria-label="Cuts, products and cooking" hidden>
+    <div class="top">
+      <div class="controls" id="controls" hidden>
+        <button type="button" id="apart" aria-pressed="false">Take it apart</button>
+        <button type="button" id="names" aria-pressed="false">Show names</button>
+        <button type="button" id="turn">Turn around</button>
+        <button type="button" id="walk" hidden>Walk</button>
+      </div>
+      <label for="q">Find a product</label>
+      <input id="q" type="search" placeholder="Brisket, flanken, langue…" autocomplete="off">
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+<noscript>This page needs JavaScript to show the cow and the product list.</noscript>
+<script src="data.js"></script>
+<script src="cuts.js"></script>
+<script src="cow/frames.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
