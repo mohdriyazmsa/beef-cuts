@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const { CUTS, HIND, LEVELS, METHODS, TEMPS, SOURCES, advice } = window;
 const DATA = window.BEEF || {};
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const { min, max, abs, round, hypot } = Math;
+const { min, max, abs, round, floor, hypot } = Math;
 
 /* ------------------------------------------------------------ the menu --- */
 const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter((k) => k != null && k !== '').map((k) => typeof k === 'number' ? String(k) : k)); return n; };
@@ -118,7 +118,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { 
 q.oninput = () => (q.value.trim() ? showSearch(q.value.trim()) : showHome());
 
 function select(a, quiet) {
-  if (a && a !== 'hind' && !Object.hasOwn(CUTS, a)) a = null;
+  if (a && a !== 'hind' && !Object.prototype.hasOwnProperty.call(CUTS, a)) a = null;
   selected = a; q.value = '';
   history.replaceState(null, '', a && a !== 'hind' ? '#' + a : location.pathname + location.search);
   if (cow) cow.select(a);
@@ -137,15 +137,24 @@ const mod = (n) => ((n % TURN) + TURN) % TURN;
 
 /* the walk: how far the cow has come in every picture, so it moves exactly as fast as its hooves */
 const WALK = window.WALK, STROLL = 34;     // pictures a second
-const ENTER = !!WALK && !REDUCED && !location.hash && !navigator.connection?.saveData && location.protocol !== 'file:';   // on arrival it walks into the picture
+const ENTER = !!WALK && !SMALL && !REDUCED && !location.hash && location.protocol !== 'file:';   // on arrival it walks into the picture; a phone shows it standing at once, with less to download
 if (ENTER) $('poster').hidden = true;
 
+const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const viaImage = (blob) => new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('picture')); }; im.src = u; });
+const picture = (blob, how) => window.createImageBitmap ? (how ? createImageBitmap(blob, how) : createImageBitmap(blob)).catch(() => viaImage(blob)) : viaImage(blob);   // older phones cannot do the first
+const drop = (b) => { if (b.close) b.close(); };
 const packs = {}, bitmaps = new Map(), decoding = new Set();
 function load(name) {                      // one download per pack, cut into pictures
   return packs[name] ||= fetch('cow/' + name + '.bin').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((buf) => {
     let o = 0; const list = INDEX[name].map((n) => { const b = new Blob([new Uint8Array(buf, o, n)], { type: 'image/webp' }); o += n; return b; });
     packs[name].list = list; dirty = true; return list;
   }).catch((e) => { delete packs[name]; throw e; });
+}
+const say = (t) => { $('status').textContent = t; $('status').hidden = !t; };
+function fetching(names, text) {           // tells people when something they asked for is still on its way
+  if (names.every((n) => packs[n]?.list)) return;
+  say(text); Promise.all(names.map(load)).then(() => say(''), () => { say('That could not load. Check your connection.'); setTimeout(say, 5000, ''); });
 }
 const LIMIT = 46;                          // decoded pictures kept in memory
 function bitmap(name, i) {
@@ -154,9 +163,9 @@ function bitmap(name, i) {
   const list = packs[name] && packs[name].list;
   if (list && list[i] && !decoding.has(key) && decoding.size < 6) {
     decoding.add(key);
-    createImageBitmap(list[i]).then((b) => {
+    picture(list[i]).then((b) => {
       bitmaps.set(key, b); dirty = true;
-      while (bitmaps.size > LIMIT) { const [k, v] = bitmaps.entries().next().value; bitmaps.delete(k); v.close(); }
+      while (bitmaps.size > LIMIT) { const [k, v] = bitmaps.entries().next().value; bitmaps.delete(k); drop(v); }
     }).catch(() => {}).finally(() => decoding.delete(key));
   }
   return null;
@@ -169,20 +178,21 @@ function film(entering) {
   let mode = 'spin';                       // spin | open | pull | apart | walk: which pictures are showing
   let at = HERO, want = HERO, step = 0;    // turn position, where it is heading, picture inside open/pull
   let wantApart = false, sel = null, pulled = null, hov = null, names = false, clock = 0, last = 0, tour = 0, shown = null, zoom = 1.13, glow = 0, trip = null, stroll = false, fadeIn = 1;
+  const TAIL = window.WALK?.tail; let tail = null, rest = 2.5;      // the tail while it stands: which picture, and seconds until the next swish
   const maps = {};
 
   /* click maps */
-  const scratch = new OffscreenCanvas(800, 500), sx = scratch.getContext('2d', { willReadFrequently: true });
+  const scratch = sheet(800, 500), sx = scratch.getContext('2d', { willReadFrequently: true });
   let mapBlobs = null;
   fetch('cow/ids.bin').then((r) => r.arrayBuffer()).then((buf) => { let o = 0; mapBlobs = {}; for (const [n, len] of INDEX.ids) { mapBlobs[n] = new Blob([new Uint8Array(buf, o, len)], { type: 'image/webp' }); o += len; } dirty = true; }).catch(() => {});
   function map(name) {
     if (maps[name]) return maps[name].data ? maps[name] : null;
     if (!mapBlobs || !mapBlobs[name]) return null;
     maps[name] = {};
-    createImageBitmap(mapBlobs[name], { colorSpaceConversion: 'none' }).then((b) => {
+    picture(mapBlobs[name], { colorSpaceConversion: 'none' }).then((b) => {
       sx.drawImage(b, 0, 0); const px = sx.getImageData(0, 0, 800, 500).data, data = new Uint8Array(400000);
       for (let i = 0; i < data.length; i++) data[i] = round(px[i * 4] / 6);
-      maps[name].data = data; b.close(); dirty = true;
+      maps[name].data = data; drop(b); dirty = true;
     });
     return null;
   }
@@ -193,7 +203,7 @@ function film(entering) {
   const patches = new Map();
   function patch(m, name, area, inverse) {
     const key = name + area + inverse; if (patches.has(key)) return patches.get(key);
-    const c = new OffscreenCanvas(800, 500), x = c.getContext('2d'), im = x.createImageData(800, 500), d = im.data, [r, g, b] = inverse ? [228, 234, 214] : [255, 86, 60];
+    const c = sheet(800, 500), x = c.getContext('2d'), im = x.createImageData(800, 500), d = im.data, [r, g, b] = inverse ? [228, 234, 214] : [255, 86, 60];
     for (let i = 0; i < m.data.length; i++) {
       const v = m.data[i]; if (!v) continue;
       if ((PIECE[v] === area) !== inverse) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
@@ -204,7 +214,7 @@ function film(entering) {
 
   function tint(m, name) {
     const key = name + '~' + paint.key; if (patches.has(key)) return patches.get(key);
-    const c = new OffscreenCanvas(800, 500), x = c.getContext('2d'), im = x.createImageData(800, 500), d = im.data, rgb = PIECE.map((a) => a && a !== 'foot' && paint.of(a) || [214, 214, 208]);
+    const c = sheet(800, 500), x = c.getContext('2d'), im = x.createImageData(800, 500), d = im.data, rgb = PIECE.map((a) => a && a !== 'foot' && paint.of(a) || [214, 214, 208]);
     for (let i = 0; i < m.data.length; i++) { const v = m.data[i]; if (v) { d.set(rgb[v] || rgb[1], i * 4); d[i * 4 + 3] = 255; } }
     x.putImageData(im, 0, 0); patches.set(key, c); if (patches.size > 24) patches.delete(patches.keys().next().value);
     return c;
@@ -243,10 +253,10 @@ function film(entering) {
   function setOff(leave) {                 // the whole trip as one list of [clip, picture, how far along]
     const steps = [], add = (clip, from) => WALK[clip].forEach((d, i) => steps.push([clip, i, from + d, null]));
     place(); let n;
-    if (leave) { add('start', 0); for (n = 1; n < 14; n++) { add('loop', WALK.stride * n); const b = along(WALK.stride * (n + 1)); if (b[0] + b[2] < 0) break; } }
-    for (n = 1; n < 14; n++) { const b = along(-WALK.end - WALK.stride * n); if (b[0] + b[2] * .06 > W) break; }
+    if (leave) { add('start', 0); for (n = 1; n < 14; n++) { add('loop', WALK.stride * n); const b = along(WALK.stride * (n + 1)); if (b[0] + b[2] * .9 < 0) break; } }
+    for (n = 1; n < 14; n++) { const b = along(-WALK.end - WALK.stride * n); if (b[0] + b[2] * .1 > W) break; }
     for (; n > 0; n--) add('loop', -WALK.end - WALK.stride * n);
-    add('stop', -WALK.end); trip = { steps, i: 0, clock: 0 }; mode = 'walk'; dirty = true;
+    add('stop', -WALK.end); trip = { steps, i: 0, clock: 0, wait: 0 }; mode = 'walk'; dirty = true;
   }
   const stride = (i) => { const s = trip.steps[i]; return bitmap(s[3] ||= packOf(s[0]), s[1]); };
   function walkOn(dt) {
@@ -254,12 +264,28 @@ function film(entering) {
     for (let d = 1; d < 7 && trip.i + d < trip.steps.length; d++) stride(trip.i + d);
     trip.clock += dt * STROLL;
     while (trip.clock >= 1) {
-      if (trip.i === trip.steps.length - 1) { arrive(); return; }
-      if (!stride(trip.i + 1)) { trip.clock = 1; break; }                            // wait for the picture, never skip a step
-      trip.i++; trip.clock--; dirty = true;
+      if (trip.i === trip.steps.length - 1) { arrive(); tail = TAIL ? 0 : null; return; }          // the tail is still swinging
+      if (!stride(trip.i + 1)) { trip.clock = 1; trip.wait += dt; if (trip.wait > 2.5) { arrive(); fadeIn = 0; } return; }     // wait for the picture, never skip a step; if it does not come, just stand there
+      trip.i++; trip.clock--; trip.wait = 0; dirty = true;
     }
   }
   function arrive() { mode = 'spin'; at = HERO; if (!drag) want = !settle ? want : sel && FACE[sel] != null && !wantApart ? near(FACE[sel]) : HERO; trip = null; dirty = true; bitmap(packs['spin-l']?.list ? 'spin-l' : 'spin-s', HERO); }
+
+  /* standing: only the tail moves. Its pictures are cut out and laid over the still one */
+  let live = null;
+  function withTail(pic, size) {
+    const b = tail == null ? null : TAIL[size], t = b && bitmap('tail-' + size, floor(tail)); if (!b) return pic; if (!t) return live && live.i != null ? live : pic;
+    if (!live || live.width !== pic.width) { live = sheet(pic.width, pic.height); }
+    const x = live.getContext('2d'); x.clearRect(0, 0, live.width, live.height); x.drawImage(pic, 0, 0); const k = pic.width / (size === 'l' ? 1600 : 900), m = pic.height / (size === 'l' ? 1000 : 562), at4 = [b[0] * k, b[1] * m, b[2] * k, b[3] * m]; x.clearRect(...at4); x.drawImage(t, ...at4); live.i = tail; return live;
+  }
+  function wag(dt) {
+    if (!TAIL || REDUCED || mode !== 'spin' || at !== want || mod(at) !== HERO || drag) { if (mode !== 'walk') tail = null; live = null; return; }
+    const pack = packs['tail-l']?.list && packs['spin-l']?.list ? 'tail-l' : 'tail-s'; if (!packs[pack]?.list) return;
+    if (tail == null) { tail = TAIL.n - 1; rest = max(rest, 1.5); dirty = true; }                 // hanging still
+    if (tail >= TAIL.n - 1) { rest -= dt; for (let d = 0; d < 3; d++) bitmap(pack, TAIL.settle + d); if (rest > 0 || sel || paint || names || hov) return; rest = 3 + Math.random() * 6; tail = TAIL.settle; dirty = true; return; }
+    for (let d = 1; d < 6; d++) if (floor(tail) + d < TAIL.n) bitmap(pack, floor(tail) + d);
+    const next = min(TAIL.n - 1, tail + dt * STROLL); if (bitmap(pack, floor(next))) { if (floor(next) !== floor(tail)) dirty = true; tail = next; }
+  }
 
   function draw() {
     if (mode === 'walk') {
@@ -273,7 +299,7 @@ function film(entering) {
     if (!inTurn) { const way = mode === 'open' ? (wantApart ? 1 : -1) : pulled === sel ? 1 : -1; for (let d = 1; d < 5; d++) { const p = pack + (packs[pack + '-l']?.list ? '-l' : '-s'); if (packs[p]?.list?.[i + d * way]) bitmap(p, i + d * way); } }
     const name = mapName(), m = pic && name && map(name);
     if (paint && pic && !m && name && mapBlobs?.[name] && shown) { dirty = true; return; }      // colours and picture change together
-    if (pic) { shown = pic; seen = view(); } else dirty = true;      // keep the last picture until this one is ready
+    if (pic) { shown = mode === 'spin' && i === HERO && at === want && tail != null ? withTail(pic, pic.width > 1000 && packs['tail-l']?.list ? 'l' : 's') : pic; seen = view(); } else dirty = true;      // keep the last picture until this one is ready
     place(); lay(); if (!shown || !shown.width) return;
     ctx.clearRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = fadeIn; ctx.drawImage(shown, ...box); ctx.globalAlpha = 1;
     if (m) {
@@ -323,6 +349,7 @@ function film(entering) {
     const canPull = !wantApart && sel && INDEX['pull-' + sel + '-l'], fast = REDUCED ? 1e6 : 46;
     clock += dt; const tick = clock > .036; if (tick) clock = 0;
     if (fadeIn < 1) { fadeIn = min(1, fadeIn + dt * 5); dirty = true; }
+    wag(dt);
     if (mode === 'walk') walkOn(dt);
     else if (mode === 'pull') {
       const closing = pulled !== sel || wantApart || !settle;
@@ -378,18 +405,18 @@ function film(entering) {
 
   /* buttons */
   const B = $('apart'), N = $('names');
-  B.onclick = () => { wantApart = !wantApart; settle = true; B.textContent = wantApart ? 'Put it back' : 'Take it apart'; B.setAttribute('aria-pressed', wantApart); load('open-s').catch(() => {}); load('apart-s').catch(() => {}); if (sel && FACE[sel] != null) want = near(FACE[sel]); };
+  B.onclick = () => { wantApart = !wantApart; settle = true; B.textContent = wantApart ? 'Put it back' : 'Take it apart'; B.setAttribute('aria-pressed', wantApart); fetching(['open-s', 'apart-s'], 'Getting the cuts ready…'); if (sel && FACE[sel] != null) want = near(FACE[sel]); };
   N.onclick = () => { names = !names; N.textContent = names ? 'Hide names' : 'Show names'; N.setAttribute('aria-pressed', names); dirty = true; };
   $('walk').hidden = !WALK;
   $('walk').onclick = () => {              // walks out of the picture and comes back in from the other side
     if (mode === 'walk') return closeMenu();
     if (wantApart) B.onclick(); closeMenu(); stroll = true; settle = true; if (mode === 'spin' || mode === 'apart') want = near(HERO);
-    for (const c of ['start', 'loop', 'stop']) load(c + '-s').catch(() => {});
+    fetching(['start-s', 'loop-s', 'stop-s'], 'Getting ready to walk…');
   };
   $('turn').onclick = () => { if (mode === 'open') return; settle = false; if (mode === 'pull') owed = TURN; else want = round(want) + TURN; };
 
   cow = {
-    state: () => ({ walking: trip && [trip.i, trip.steps.length, ...trip.steps[trip.i].slice(0, 2), along(trip.steps[trip.i][2]).map(round), trip.steps[trip.i][3]], stroll, mode, at, want, step, sel, pulled, settle }),
+    state: () => ({ walking: trip && [trip.i, trip.steps.length, ...trip.steps[trip.i].slice(0, 2), along(trip.steps[trip.i][2]).map(round), trip.steps[trip.i][3]], stroll, tail, mode, at, want, step, sel, pulled, settle }),
     hover(a) { hover(a); },
     paint() { dirty = true; },
     room() { const open = !panel.hidden, r = stage.getBoundingClientRect(), p = panel.getBoundingClientRect(); roomR = open && !PHONE.matches ? r.right - p.left : 0; roomB = open && PHONE.matches ? r.bottom - p.top : 0; dirty = true; },
@@ -410,11 +437,11 @@ function film(entering) {
 if (location.hash) select(location.hash.slice(1));
 addEventListener('hashchange', () => select(location.hash.slice(1) || null));
 // The cow walks in if its walk arrives quickly; on a slow connection it is simply there.
-const soon = ENTER ? Promise.race([Promise.all([load('loop-s'), load('stop-s')]).then(() => true, () => false), new Promise((ok) => setTimeout(ok, 6000, false))]) : false;
+const soon = ENTER ? Promise.race([Promise.all([load('loop-s'), load('stop-s')]).then(() => true, () => false), new Promise((ok) => setTimeout(ok, 3500, false))]) : false;
 Promise.all([load('spin-s'), soon]).then(([, walks]) => {
-  $('poster').hidden = false; film(walks); $('status').hidden = true; $('controls').hidden = false; $('cow').classList.add('on'); $('poster').classList.add('off');
-  const sharp = ['spin-l', 'open-s', 'apart-s', 'open-l', 'apart-l'], stroll = WALK ? ['start-s'] : [];
-  const rest = SMALL ? ['open-s', 'apart-s', ...stroll] : [...(walks ? ['loop-l', 'stop-l'] : []), ...sharp, ...stroll, ...(WALK ? ['loop-l', 'stop-l', 'start-l'] : [])];
+  $('poster').hidden = false; film(walks); say(''); $('controls').hidden = false; $('cow').classList.add('on'); $('poster').classList.add('off');
+  const sharp = ['spin-l', 'open-s', 'apart-s', 'open-l', 'apart-l'], stroll = WALK ? ['start-s'] : [], tail = WALK?.tail ? ['tail-s'] : [];
+  const rest = SMALL ? tail : [...tail, ...(walks ? ['loop-l', 'stop-l'] : []), ...sharp, ...stroll, ...(WALK ? ['loop-l', 'stop-l', 'start-l'] : []), ...(WALK?.tail ? ['tail-l'] : [])];
   return rest.reduce((p, n) => p.then(() => load(n)), Promise.resolve());
 }).catch(() => {
   if (cow) return;

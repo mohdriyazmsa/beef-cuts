@@ -25,7 +25,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 canvas.on { opacity: 1; }
 canvas.hot { cursor: pointer; }
 canvas:active { cursor: grabbing; }
-.poster { position: absolute; z-index: 1; left: 50%; top: 56%; width: min(113%, 160cqh * 1.13); height: auto; transform: translate(-50%, -56%); pointer-events: none; }
+.poster { position: absolute; z-index: 1; left: 50%; top: 56%; width: 113%; width: min(113%, 160cqh * 1.13); height: auto; transform: translate(-50%, -56%); pointer-events: none; }
 .poster.off { display: none; }
 .labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .tag {
@@ -134,6 +134,7 @@ summary:hover { color: var(--red); }
   .panel { top: 40%; right: 0; left: 0; bottom: 0; width: auto; max-height: none; border-radius: 10px 10px 0 0; padding: 18px 16px 28px; }
   .tag { font-size: 14px; padding: 2px 5px 3px; }
   .poster { top: 50%; transform: translate(-50%, -50%); }
+  .status { inset: max(24px, env(safe-area-inset-top)) 140px auto 16px; text-align: left; }
 }
 
 /* ---- to the shop ---- */
