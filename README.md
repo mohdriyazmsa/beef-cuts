@@ -27,7 +27,7 @@ rendered in Blender, so it looks the same on a phone as on a big computer.
 1. On github.com, create a new **public** repository, for example `beef-cuts`.
 2. Choose **uploading an existing file**, drag in everything inside this folder (including the `cow` and `photos` folders), and commit.
 3. Open **Settings > Pages**. Under **Branch** pick `main` and `/ (root)`, then **Save**.
-4. After a minute or two the site is at `https://YOUR-USERNAME.github.io/beef-cuts/`.
+4. After a minute or two the site is at `https://mohdriyazmsa.github.io/beef-cuts/`.
 
 Opening `index.html` by double-clicking shows the page with a still cow. Browsers only
 allow the moving one on a real website address.

@@ -283,14 +283,15 @@ function film(entering) {
     const pack = packs['tail-l']?.list && packs['spin-l']?.list ? 'tail-l' : 'tail-s'; if (!packs[pack]?.list) return;
     if (tail == null) { tail = TAIL.n - 1; rest = max(rest, 1.5); dirty = true; }                 // hanging still
     if (tail >= TAIL.n - 1) { rest -= dt; for (let d = 0; d < 3; d++) bitmap(pack, TAIL.settle + d); if (rest > 0 || sel || paint || names || hov) return; rest = 3 + Math.random() * 6; tail = TAIL.settle; dirty = true; return; }
+    if (floor(tail) === TAIL.settle - 1) { tail = TAIL.n - 1; dirty = true; return; }              // settled: hang still for a while first
     for (let d = 1; d < 6; d++) if (floor(tail) + d < TAIL.n) bitmap(pack, floor(tail) + d);
-    const next = min(TAIL.n - 1, tail + dt * STROLL); if (bitmap(pack, floor(next))) { if (floor(next) !== floor(tail)) dirty = true; tail = next; }
+    const next = min(tail < TAIL.settle ? TAIL.settle - 1 : TAIL.n - 1, tail + dt * STROLL); if (bitmap(pack, floor(next))) { if (floor(next) !== floor(tail)) dirty = true; tail = next; }
   }
 
   function draw() {
     if (mode === 'walk') {
       const pic = stride(trip.i); seen = WIDE; place(); lay(); label(null); if (!pic) { dirty = true; if (trip.i) return; }
-      ctx.clearRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high'; if (pic) { shown = pic; ctx.drawImage(pic, ...along(trip.steps[trip.i][2])); }
+      ctx.clearRect(0, 0, W + 2, H + 2); ctx.imageSmoothingQuality = 'high'; if (pic) { shown = pic; ctx.drawImage(pic, ...along(trip.steps[trip.i][2])); }
       return;
     }
     const inTurn = mode === 'spin' || mode === 'apart', i = mode === 'spin' || mode === 'apart' ? mod(round(at)) : step - 1, pack = mode === 'pull' ? 'pull-' + pulled : mode;
@@ -301,7 +302,7 @@ function film(entering) {
     if (paint && pic && !m && name && mapBlobs?.[name] && shown) { dirty = true; return; }      // colours and picture change together
     if (pic) { shown = mode === 'spin' && i === HERO && at === want && tail != null ? withTail(pic, pic.width > 1000 && packs['tail-l']?.list ? 'l' : 's') : pic; seen = view(); } else dirty = true;      // keep the last picture until this one is ready
     place(); lay(); if (!shown || !shown.width) return;
-    ctx.clearRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = fadeIn; ctx.drawImage(shown, ...box); ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W + 2, H + 2); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = fadeIn; ctx.drawImage(shown, ...box); ctx.globalAlpha = 1;
     if (m) {
       const focus = sel && sel !== 'other' && abs(want - at) < .5 ? sel : null;
       ctx.globalCompositeOperation = 'source-atop';
