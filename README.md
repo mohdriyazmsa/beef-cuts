@@ -1,6 +1,6 @@
 # Beef cuts
 
-A photoreal cow that walks in, turns, and comes apart into its cuts. Click a part, or open the menu, to see
+A photoreal cow in a pasture that follows the real time and weather of Montreal. It grazes, walks to its shed and back, turns, and comes apart into its cuts. Click a part, or open the menu, to see
 how tender it is, how to cook it, and every product made from it.
 
 It is a plain static site: no build step, no server. The cow is a set of pictures
@@ -12,6 +12,17 @@ rendered in Blender, so it looks the same on a phone as on a big computer.
 | `cow/` | the rendered cow and pasture, packed into a few files, and the click maps |
 | `data.js`, `photos/` | products and photos, generated from the shop catalogue |
 | `cuts.js` | tenderness, cooking advice, safe temperatures and sources. Edit this by hand to change the wording |
+| `sky.js`, `cow/land/` | the sun, moon, season and weather, and the pasture pictures for each season and light |
+| `recipes.js` | a recipe for every product. Edit this by hand too |
+
+## Time and weather
+
+The sun, moon and stars are worked out from the clock in Montreal. Every ten minutes the page asks
+Environment and Climate Change Canada's open data service for the current weather and the snow on the ground.
+No key is needed and nothing about the visitor is sent. If it cannot be reached, the page shows an ordinary day.
+
+To look at another moment, add it to the address, for example
+`?at=2026-06-21T05:20&wx=a few clouds` or `?at=2027-01-15T19:30&wx=light snow&snow=20`.
 
 ## Add products or photos
 
@@ -34,7 +45,11 @@ allow the moving one on a real website address.
 
 ## Credit
 
+Weather data source: [Environment and Climate Change Canada](https://eccc-msc.github.io/open-data/). Keep this credit too.
+
 The cow is made from "[Cow Model](https://sketchfab.com/3d-models/dd6d0ae5da8849b49cce1dc8f8950b52)"
 by Thunk3D 3D Scanner, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
 modified (cut into pieces, coat, hair and meat added). Keep this credit, here and on the
 page, for as long as the pictures are used: the licence requires it.
+
+The trees, plants, wood, straw and real skies come from [Poly Haven](https://polyhaven.com) (CC0, no credit required, given with thanks).

@@ -1,6 +1,7 @@
 /* A sunny pasture, black, and butcher red. */
 :root {
   color-scheme: light;
+  --cow: none;
   --grass: #5c8a24;
   --ink: #17110f;
   --soft: #6a5850;
@@ -19,14 +20,31 @@ button { cursor: pointer; }
 
 /* ---- the cow ---- */
 .stage { position: relative; overflow: hidden; overflow: clip; container-type: size; height: 100vh; height: 100svh; }
-.field { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.field.set { inset: 0 auto auto 0; width: 3200px; height: 2700px; max-width: none; transform-origin: 0 0; }
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; opacity: 0; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-canvas.on { opacity: 1; }
-canvas.hot { cursor: pointer; }
-canvas:active { cursor: grabbing; }
+.sky { position: absolute; inset: 0; overflow: hidden; --hz: 45%; background: linear-gradient(var(--a, #3a78c6) 0, var(--b, #86b6e3) calc(var(--hz) * .62), var(--c, #d3e6f4) var(--hz)); }
+.sky canvas { position: absolute; inset: 0 auto auto 0; width: 100%; }
+.sun { position: absolute; top: 0; left: 0; width: 0; height: 0; --r: 34px; --glow: 255 240 205; }
+.sun::before { content: ""; position: absolute; width: calc(var(--r) * 22); height: calc(var(--r) * 22); margin: calc(var(--r) * -11); border-radius: 50%; background: radial-gradient(#fffdf2 0 4.2%, rgb(var(--glow) / .85) 5.4%, rgb(var(--glow) / .34) 16%, rgb(var(--glow) / .12) 36%, rgb(var(--glow) / 0) 68%); }
+.ember { position: absolute; left: 0; top: 0; height: auto; max-width: none; transition: opacity 1.5s; }
+.clouds { transition: opacity 1.5s; position: absolute; inset: 0; --hz: 45%; --w: 150%; }
+.clouds img { position: absolute; left: 0; top: var(--hz); width: var(--w); max-width: none; margin-top: calc(var(--w) * -.36); opacity: 0; transition: opacity 1.5s; animation: drift 700s linear infinite alternate; }
+.clouds img.on { opacity: 1; }
+@keyframes drift { to { transform: translateX(-32%); } }
+.field { position: absolute; top: 0; left: 0; width: 3200px; height: 2700px; transform-origin: 0 0; pointer-events: none; }
+.field:not(.set) { visibility: hidden; }
+.field img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.5s; }
+.haze { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1.5s; background: linear-gradient(var(--m, #c4cacf) 45%, transparent); background: linear-gradient(var(--m, #c4cacf) 45%, color-mix(in srgb, var(--m, #c4cacf) 30%, transparent)); }
+.stage > svg { position: absolute; }
+.mist { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; transition: opacity 1.5s; background: linear-gradient(rgb(255 255 255 / 0), var(--m, #c4cacf) 40%, transparent); background: linear-gradient(rgb(255 255 255 / 0), var(--m, #c4cacf) 40%, color-mix(in srgb, var(--m, #c4cacf) 35%, transparent)); }
+#drops { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.now { margin-bottom: 14px; color: var(--soft); }
+#cow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; opacity: 0; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+#cow.on { opacity: 1; }
+#cow.hot { cursor: pointer; }
+#cow:active { cursor: grabbing; }
 .poster { position: absolute; z-index: 1; left: 50%; top: 56%; width: 113%; width: min(113%, 160cqh * 1.13); height: auto; transform: translate(-50%, -56%); pointer-events: none; }
+.poster, #cow { filter: var(--cow); }
 .poster.off { display: none; }
+@media (min-width: 700px) { .poster { width: min(70%, 160cqh * .7); top: 122%; transform: translate(-50%, -122%); } }
 .labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .tag {
   position: absolute; top: 0; left: 0; pointer-events: auto; padding: 3px 8px 4px; border: 0; border-radius: 3px;
@@ -129,11 +147,21 @@ summary:hover { color: var(--red); }
 .rows li { border-top: 1px solid var(--rule); }
 .rows button { padding: 10px 0; min-height: 48px; }
 
+/* ---- recipe ---- */
+.dish { font-size: 28px; margin-top: 28px; }
+.line-soft { color: var(--soft); margin-top: 4px; }
+h4 { font: 600 20px/1.1 var(--display); margin: 18px 0 4px; }
+.needs li { padding: 6px 0; border-top: 1px solid var(--rule); }
+.method { margin: 0; padding: 0; counter-reset: step; list-style: none; }
+.method li { counter-increment: step; position: relative; padding: 8px 0 8px 34px; border-top: 1px solid var(--rule); }
+.method li::before { content: counter(step); position: absolute; left: 2px; top: 7px; font: 700 22px/1.2 var(--display); color: var(--red); }
+.ready { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+
 @media (max-width: 820px) {
   .menu { top: max(12px, env(safe-area-inset-top)); right: 12px; }
   .panel { top: 40%; right: 0; left: 0; bottom: 0; width: auto; max-height: none; border-radius: 10px 10px 0 0; padding: 18px 16px 28px; }
   .tag { font-size: 14px; padding: 2px 5px 3px; }
-  .poster { top: 50%; transform: translate(-50%, -50%); }
+  .poster { top: 58%; transform: translate(-50%, -58%); }
   .status { inset: max(24px, env(safe-area-inset-top)) 140px auto 16px; text-align: left; }
 }
 

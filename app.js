@@ -2,7 +2,7 @@
  *
  * The cow is a set of photoreal pictures rendered in Blender (see README): a
  * full turn, the same cow coming apart, a full turn of the pieces, each cut
- * sliding out, and a walk (setting off, one stride over and over, stopping). This file plays those pictures and knows, for every one of them,
+ * sliding out, grazing, and walking to the shed and back. This file plays those pictures and knows, for every one of them,
  * which cut is under the pointer (cow/ids.bin). The words are in cuts.js.
  */
 {
@@ -70,7 +70,8 @@ function showHome() {
     fold_('cook', 'Which cut for which cooking', null, el('p', 'lede', 'Pick a way of cooking and the right parts light up.'), el('ul', 'cuts', ...Object.keys(METHODS).map((m) => el('li', '', button('', () => showMethod(m), el('b', '', METHODS[m].name)))))),
     fold_('temps', 'Safe temperatures', null, el('p', 'lede', 'Measure in the thickest part, away from bone.'), el('dl', 'temps', ...TEMPS.map(([a, b, c]) => el('div', '', el('dt', '', a), el('dd', '', el('b', '', b), el('span', '', c)))))),
     fold_('about', 'Sources and credit', null, el('p', '', 'Cut and cooking information was compared across these sources. Names differ between butchers, so ask yours when in doubt.'), el('ul', 'links', ...SOURCES.map(([t, u]) => el('li', '', link(t, u)))),
-      el('p', 'note', 'Cow made from “', link('Cow Model', 'https://sketchfab.com/3d-models/dd6d0ae5da8849b49cce1dc8f8950b52'), '” by Thunk3D 3D Scanner, ', link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), ', modified.')));
+      el('p', 'note', 'Weather in the picture: Environment and Climate Change Canada, ', link('open data', 'https://eccc-msc.github.io/open-data/'), '. The sun and moon follow the clock in Montreal.'),
+      el('p', 'note', 'Cow made from “', link('Cow Model', 'https://sketchfab.com/3d-models/dd6d0ae5da8849b49cce1dc8f8950b52'), '” by Thunk3D 3D Scanner, ', link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), ', modified. Trees, plants, wood and sky photographs from ', link('Poly Haven', 'https://polyhaven.com'), '.')));
 }
 function showMethod(m) {
   const c = METHODS[m], pick = (n) => AREAS.filter((a) => CUTS[a].cook[m] === n), group = (title, col, at) => at.length ? el('div', 'level', el('h3', col, title), el('ul', 'chips', ...at.map((a) => cutButton(a)))) : null;
@@ -90,16 +91,23 @@ function showCut(a) {
     el('dl', 'facts', fact('Best for', chips(by(2))), fact('Also works', chips(by(1))), fact('Time', c.time), fact('Avoid', c.avoid), fact('Good to know', c.tip)),
     count(a) ? el('h3', '', things(count(a))) : null, ...shelf((DATA[a] || []).map((p) => [a, p])));
 }
+function recipeOf(a, p) {
+  const r = window.recipe && window.recipe(a, p); if (!r) return [];
+  const ol = el('ol', 'method', ...r.steps.map((x) => el('li', '', x)));
+  return [el('h3', 'dish', r.title), el('p', 'line-soft', `Serves ${r.serves}. ${r.time}.`),
+    el('h4', '', 'You need'), el('ul', 'needs', ...r.items.map((x) => el('li', '', x))), el('h4', '', 'Method'), ol,
+    el('p', 'ready', el('b', '', 'Ready when: '), r.ready), el('p', 'note', 'Kosher meat has already been salted, so taste before you add more.')];
+}
 function showProduct(a, p) {
   if (selected !== a) select(a, true);
   setPaint(null); const v = advice(a, p);
   show('product', back(`All ${CUTS[a].name.toLowerCase()}`, () => showCut(a)), p.i != null ? photo(a, p) : null, el('h2', '', p.n), p.f ? el('p', 'fr', p.f) : null, p.l ? el('p', 'line', p.l) : null, meter(v.t), shop(p),
-    el('dl', 'facts', fact('Cook it', list(v.cook)), fact('How', p.h || v.how), a === 'other' ? null : fact('Where from', `${CUTS[a].name}. ${CUTS[a].where}`)));
+    el('dl', 'facts', fact('Cook it', list(v.cook)), fact('How', p.h || v.how), a === 'other' ? null : fact('Where from', `${CUTS[a].name}. ${CUTS[a].where}`)), ...recipeOf(a, p));
 }
 function showSearch(term) {
   const words = fold(term).split(/\s+/).filter(Boolean), hits = [];
   for (const a of AREAS) for (const p of DATA[a]) {
-    const hay = fold([p.n, p.f, p.l, CUTS[a].name].filter(Boolean).join(' '));
+    const hay = fold([p.n, p.f, p.l, CUTS[a].name, window.recipe?.(a, p)?.title].filter(Boolean).join(' '));
     if (words.every((w) => hay.includes(w))) hits.push([a, p, true]);
   }
   setPaint(null);
@@ -177,7 +185,7 @@ function film(entering) {
   let insetR = 0, insetB = 0, roomR = 0, roomB = 0;   // space the menu takes, now and when it has finished opening
   let mode = 'spin';                       // spin | open | pull | apart | walk: which pictures are showing
   let at = HERO, want = HERO, step = 0;    // turn position, where it is heading, picture inside open/pull
-  let wantApart = false, sel = null, pulled = null, hov = null, names = false, clock = 0, last = 0, tour = 0, shown = null, zoom = 1.13, glow = 0, trip = null, stroll = false, fadeIn = 1;
+  let wantApart = false, sel = null, pulled = null, hov = null, names = false, clock = 0, last = 0, tour = 0, shown = null, zoom = 1.13, low = 1, glow = 0, trip = null, next = null, fadeIn = 1, calm = 0, acts = 0, due = 7;
   const TAIL = window.WALK?.tail; let tail = null, rest = 2.5;      // the tail while it stands: which picture, and seconds until the next swish
   const maps = {};
 
@@ -226,7 +234,7 @@ function film(entering) {
   new ResizeObserver(() => { size(); if (cow) cow.room(); }).observe(stage); size();
   function place() {
     const w0 = W - insetR, h0 = H - insetB, s = min(w0 / 1600, h0 / 1000) * zoom, w = 1600 * s, h = 1000 * s;
-    box = [(w0 - w) / 2, (h0 - h) * (W < 700 ? .5 : .56), w, h];
+    box = [(w0 - w) / 2, (h0 - h) * (W < 700 ? .5 + .08 * low : mixv([.56 + .66 * low], [.5 + .1 * low], ease(min(1, max(0, (h0 / w0 - .62) / .45))))[0]), w, h];       // a tall window (a tablet held upright) is laid out like a phone
   }
 
   /* the pasture is one still picture: it zooms with the camera, and stays put under the hooves */
@@ -234,40 +242,61 @@ function film(entering) {
   const ease = (t) => t * t * (3 - 2 * t), mixv = (a, b, t) => a.map((p, i) => p + (b[i] - p) * t);
   const view = () => mode === 'apart' ? FAR : mode === 'pull' ? mixv(WIDE, NEAR, ease(step / 8)) : mode === 'open' ? mixv(WIDE, FAR, ease(min(1, step / 24 * 2.2))) : WIDE;
   const foot = ([lens, aim]) => { const z = .3615 - aim - 1.35; return -(12.1 * 1.35 + 12.1 * z) / (12.1 * 12.1 - 1.35 * z) * lens / 36; };   // the ground under the cow, below the picture's middle
-  let seen = WIDE;
+  let seen = WIDE, stretch = 1; zoom = W < 700 ? 1.13 : .7;
   function lay() {
     const [x, y, w, h] = box, mid = x + w / 2, tall = 2700 / 3200, base = w * 1.5 * seen[0] / 79, up = tall / 2 + foot(FAR) / 1.5, g = y + h / 2 + foot(seen) * w;
-    const q = max(base, 2 * (W - mid), g / up, (H - max(0, insetB - 20) - g) / (tall - up)); field.classList.add('set');
+    const q = max(base, 2 * (W - mid), 2 * mid, (H - max(0, insetB - 20) - g) / (tall - up)); stretch = q / base; field.classList.add('set'); window.SKY?.fit(g - q * up, q);
     field.style.transform = `translate(${mid - q / 2}px,${g - q * up}px) scale(${q / 3200})`;
   }
   place(); lay();
 
   /* walking: the picture moves along the cow's own path, smaller when it is further away */
-  function along(d) {                      // where the picture sits when the cow is d further along than its usual spot
+  function along(d, e) {                   // where the picture sits when the cow is this far from its usual spot: d along its own line, or d across and e away
     const [x, y, w, h] = box, L = WIDE[0] / 36 * w, n = hypot(12.1, 1.35), z = .3615 - WIDE[1] - 1.35;
     const depth = (dy) => ((12.1 + dy) * 12.1 - z * 1.35) / n, up = (dy) => ((12.1 + dy) * 1.35 + z * 12.1) / n;
-    const dx = WALK.dir[0] * d, dy = WALK.dir[1] * d, f = depth(dy), k = depth(0) / f, w1 = w * k, h1 = h * k;
-    return [x + w / 2 + dx / f * L - w1 / 2, y + h / 2 - up(dy) / f * L - foot(WIDE) * w1 - h1 / 2, w1, h1];
+    const dx = e == null ? WALK.dir[0] * d : d, dy = e == null ? WALK.dir[1] * d : e, f = depth(dy), k = depth(0) / f, far = 1 + (stretch - 1) * ease(min(1, hypot(dx, dy) / 7)), w1 = w * k * far, h1 = h * k * far;
+    return [x + w / 2 + dx / f * L * far - w1 / 2, y + h / 2 + foot(WIDE) * w + (-up(dy) / f * L - foot(WIDE) * w) * far - foot(WIDE) * w1 - h1 / 2, w1, h1];
   }
   const packOf = (clip) => packs[clip + '-l']?.list ? clip + '-l' : packs[clip + '-s']?.list ? clip + '-s' : null;
-  function setOff(leave) {                 // the whole trip as one list of [clip, picture, how far along]
-    const steps = [], add = (clip, from) => WALK[clip].forEach((d, i) => steps.push([clip, i, from + d, null]));
+  /* trips: lists of [clip, picture, across, away]. 'in' walks into the picture, 'graze' eats where it stands, 'shed' goes to the shed and comes back */
+  const NEEDS = { graze: ['down', 'graze'], shed: ['start', 'turnoff', 'away', 'out', 'turnin', 'stop'] };
+  function setOff(kind) {
+    const steps = [], add = (clip, from) => WALK[clip].forEach((d, i) => steps.push([clip, i, WALK.dir[0] * (from + d), WALK.dir[1] * (from + d)]));
+    const go = (list, aside = 0) => { let o = 0; for (const [clip, n] of list.clips) for (let i = 0; i < n; i++, o++) steps.push([clip, i % WALK.moves[clip], list.at[o * 2] / 1000 + aside * ease(min(1, max(0, (list.at[o * 2 + 1] / 1000 - 1) / 15.5))), list.at[o * 2 + 1] / 1000]); };
     place(); let n;
-    if (leave) { add('start', 0); for (n = 1; n < 14; n++) { add('loop', WALK.stride * n); const b = along(WALK.stride * (n + 1)); if (b[0] + b[2] * .9 < 0) break; } }
-    for (n = 1; n < 14; n++) { const b = along(-WALK.end - WALK.stride * n); if (b[0] + b[2] * .1 > W) break; }
-    for (; n > 0; n--) add('loop', -WALK.end - WALK.stride * n);
-    add('stop', -WALK.end); trip = { steps, i: 0, clock: 0, wait: 0 }; mode = 'walk'; dirty = true;
+    if (kind === 'graze') {
+      const down = WALK.moves.down, loop = WALK.moves.graze; for (n = 0; n < down; n++) steps.push(['down', n, 0, 0]);
+      for (let k = 2 + floor(Math.random() * 2); k > 0; k--) for (n = 0; n < loop; n++) steps.push(['graze', n, 0, 0]);
+      for (n = down - 1; n >= 0; n--) steps.push(['down', n, 0, 0]);
+    } else if (kind === 'shed') { add('start', 0); go(WALK.leave, 1.45); steps.push(['rest', window.SKY?.state().night > .5 ? 30 : 9, 0, 0]); go(WALK.come); add('stop', -WALK.end); }
+    else {
+      for (n = 1; n < 14; n++) { const b = along(-WALK.end - WALK.stride * n); if (b[0] + b[2] * .1 > W) break; }
+      for (; n > 0; n--) add('loop', -WALK.end - WALK.stride * n); add('stop', -WALK.end);
+    }
+    trip = { kind, steps, i: 0, clock: 0, wait: 0 }; mode = 'walk'; dirty = true;
   }
-  const stride = (i) => { const s = trip.steps[i]; return bitmap(s[3] ||= packOf(s[0]), s[1]); };
+  const stride = (i) => { const s = trip.steps[i]; if (s[0] === 'rest') return true; const k = packOf(s[0]); return k && bitmap(k, s[1]); };
   function walkOn(dt) {
     if (sel || wantApart || drag || !settle) { arrive(); fadeIn = 0; return; }       // somebody wants the cow now
     for (let d = 1; d < 7 && trip.i + d < trip.steps.length; d++) stride(trip.i + d);
+    const now = trip.steps[trip.i]; if (now[0] === 'rest' && (trip.hold = (trip.hold || 0) + dt) < now[1]) return;         // in the shed for a while
     trip.clock += dt * STROLL;
     while (trip.clock >= 1) {
-      if (trip.i === trip.steps.length - 1) { arrive(); tail = TAIL ? 0 : null; return; }          // the tail is still swinging
-      if (!stride(trip.i + 1)) { trip.clock = 1; trip.wait += dt; if (trip.wait > 2.5) { arrive(); fadeIn = 0; } return; }     // wait for the picture, never skip a step; if it does not come, just stand there
+      if (trip.i === trip.steps.length - 1) { const eaten = trip.kind === 'graze'; arrive(); tail = TAIL && !eaten ? 0 : null; return; }          // the tail is still swinging
+      if (!stride(trip.i + 1)) { trip.clock = 1; trip.wait += dt; if (trip.wait > 4) { arrive(); fadeIn = 0; } return; }     // wait for the picture, never skip a step; if it does not come, just stand there
       trip.i++; trip.clock--; trip.wait = 0; dirty = true;
     }
+  }
+  const DEAR = SMALL && navigator.connection?.type === 'cellular';          // the shed walk is a big download: not by itself on mobile data
+  /* left alone for a while, the cow gets on with its day: it eats, and now and then goes to the shed */
+  const ALONE = !!WALK?.moves && !REDUCED && !navigator.connection?.saveData;
+  const fetchFor = (kind) => { const e = SMALL ? '-s' : '-l'; return NEEDS[kind].reduce((p, n) => p.then(() => packOf(n) || load(n + e)), Promise.resolve()).catch(() => {}); };
+  function alone(dt) {
+    if (!ALONE || next || mode !== 'spin' || at !== want || mod(at) !== HERO || drag || down || sel || paint || names || hov || !panel.hidden || !settle || document.hidden) { calm = 0; return; }
+    const was = calm; calm += dt; const sky = window.SKY?.state() || {}, wet = sky.wx?.rain > .5 || sky.wx?.storm, kind = sky.season === 'snow' || sky.night > .5 || wet || acts % 3 === 2 ? 'shed' : 'graze';      // nothing to eat under the snow; at night and in heavy rain it would rather be inside
+    if (DEAR && kind === 'shed') { calm = 0; acts++; return; }
+    if (was < 2 && calm >= 2) fetchFor(kind); if (calm < due || !NEEDS[kind].every(packOf)) return;
+    acts++; due = 9 + Math.random() * 10; calm = 0; next = kind;
   }
   function arrive() { mode = 'spin'; at = HERO; if (!drag) want = !settle ? want : sel && FACE[sel] != null && !wantApart ? near(FACE[sel]) : HERO; trip = null; dirty = true; bitmap(packs['spin-l']?.list ? 'spin-l' : 'spin-s', HERO); }
 
@@ -288,10 +317,32 @@ function film(entering) {
     const next = min(tail < TAIL.settle ? TAIL.settle - 1 : TAIL.n - 1, tail + dt * STROLL); if (bitmap(pack, floor(next))) { if (floor(next) !== floor(tail)) dirty = true; tail = next; }
   }
 
+  /* the light of the hour: a thinner shadow when there is no strong sun, and a touch of its colour */
+  function lit(pic, at4) {
+    const L = window.LIGHT; if (!L) return;
+    if (L.faint) { ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(pic, ...at4); }      // shadow (see-through) gets fainter, the cow (solid) stays
+    if (L.tint) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = L.tint; ctx.fillRect(0, 0, W + 2, H + 2); }
+    if (L.rim) {                             // a low sun behind the cow: a bright edge along the back, the neck and the face
+      const [x, y, w, h] = at4, k = .5, c = rim ||= sheet(8, 8), cw = round((W + 2) * k), ch = round((H + 2) * k); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } const r = c.getContext('2d'), d = w * k;
+      r.globalCompositeOperation = 'copy'; r.drawImage(pic, x * k, y * k, d, h * k); r.globalCompositeOperation = 'destination-out'; for (const s of [.0022, .005, .0095]) { r.globalAlpha = .58; r.drawImage(pic, x * k - L.rim[0] * d * s, y * k + d * s * .9, d, h * k); } r.globalAlpha = 1;
+      const g = r.createLinearGradient(0, (y + h * .56) * k, 0, (y + h * .78) * k); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); r.fillStyle = g; r.fillRect(0, 0, cw, ch);      // not on the shadow in the grass
+      r.globalCompositeOperation = 'source-in'; r.fillStyle = `rgb(${L.rim[2] || '255,186,104'})`; r.fillRect(0, 0, cw, ch);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = L.rim[1]; ctx.drawImage(c, 0, 0, cw, ch, 0, 0, cw / k, ch / k); ctx.globalAlpha = 1;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  let rim = null;
+  addEventListener('light', () => { dirty = true; });
+
   function draw() {
     if (mode === 'walk') {
-      const pic = stride(trip.i); seen = WIDE; place(); lay(); label(null); if (!pic) { dirty = true; if (trip.i) return; }
-      ctx.clearRect(0, 0, W + 2, H + 2); ctx.imageSmoothingQuality = 'high'; if (pic) { shown = pic; ctx.drawImage(pic, ...along(trip.steps[trip.i][2])); }
+      const pic = stride(trip.i), [, , dx, dy] = trip.steps[trip.i]; seen = WIDE; place(); lay(); label(null); if (!pic) { dirty = true; if (trip.i) return; }
+      ctx.clearRect(0, 0, W + 2, H + 2); ctx.imageSmoothingQuality = 'high'; if (!pic || pic === true) return;
+      const b = along(dx, dy), on = (a, b) => ease(min(1, max(0, (dy - a) / b))), out = trip.steps[trip.i][0] === 'out', shade = out ? on(16.3, 1) : dy > 15.7 ? 1 : 0, inside = out ? on(17.7, .8) : on(17.1, .75); shown = pic; if (inside === 1) return;
+      ctx.globalAlpha = (1 - inside) * (trip.kind === 'graze' ? fadeIn : 1); ctx.drawImage(pic, ...b); ctx.globalAlpha = 1; lit(pic, b);
+      if (shade) { ctx.globalCompositeOperation = 'source-atop'; let ink = `rgba(14,11,8,${shade * .86})`;
+        if (!out) { const e = b[0] + b[2] * (.72 - .5 * min(1, (dy - 15.7) / 1.4)), g = ctx.createLinearGradient(e - b[2] * .06, 0, e + b[2] * .06, 0); g.addColorStop(0, 'rgba(14,11,8,0)'); g.addColorStop(1, ink); ink = g; }      // it goes in head first
+        ctx.fillStyle = ink; ctx.fillRect(0, 0, W + 2, H + 2); ctx.globalCompositeOperation = 'source-over'; }        // into the shade of the shed
       return;
     }
     const inTurn = mode === 'spin' || mode === 'apart', i = mode === 'spin' || mode === 'apart' ? mod(round(at)) : step - 1, pack = mode === 'pull' ? 'pull-' + pulled : mode;
@@ -302,7 +353,7 @@ function film(entering) {
     if (paint && pic && !m && name && mapBlobs?.[name] && shown) { dirty = true; return; }      // colours and picture change together
     if (pic) { shown = mode === 'spin' && i === HERO && at === want && tail != null ? withTail(pic, pic.width > 1000 && packs['tail-l']?.list ? 'l' : 's') : pic; seen = view(); } else dirty = true;      // keep the last picture until this one is ready
     place(); lay(); if (!shown || !shown.width) return;
-    ctx.clearRect(0, 0, W + 2, H + 2); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = fadeIn; ctx.drawImage(shown, ...box); ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W + 2, H + 2); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = fadeIn; ctx.drawImage(shown, ...box); ctx.globalAlpha = 1; lit(shown, box);
     if (m) {
       const focus = sel && sel !== 'other' && abs(want - at) < .5 ? sel : null;
       ctx.globalCompositeOperation = 'source-atop';
@@ -350,7 +401,7 @@ function film(entering) {
     const canPull = !wantApart && sel && INDEX['pull-' + sel + '-l'], fast = REDUCED ? 1e6 : 46;
     clock += dt; const tick = clock > .036; if (tick) clock = 0;
     if (fadeIn < 1) { fadeIn = min(1, fadeIn + dt * 5); dirty = true; }
-    wag(dt);
+    wag(dt); alone(dt);
     if (mode === 'walk') walkOn(dt);
     else if (mode === 'pull') {
       const closing = pulled !== sel || wantApart || !settle;
@@ -361,12 +412,13 @@ function film(entering) {
     } else {
       const switching = (mode === 'apart') !== wantApart; if (switching && !drag) want = near(HERO);
       const there = turn(dt, fast);
-      if (stroll && (sel || wantApart || drag || !settle)) stroll = false;
-      if (stroll && there && mode === 'spin' && mod(at) === HERO && ['start', 'loop', 'stop'].every(packOf)) { stroll = false; setOff(true); }
+      if (next && (sel || wantApart || drag || !settle)) next = null;
+      if (next && there && mode === 'spin' && mod(at) === HERO && NEEDS[next].every(packOf)) { const kind = next; next = null; setOff(kind); }
       if (there && switching && (packs['open-l']?.list || packs['open-s']?.list)) { mode = 'open'; step = wantApart ? 1 : 23; dirty = true; }
       else if (there && !drag && mode === 'spin' && canPull && settle && packs['pull-' + sel + '-l']?.list && mod(at) === FACE[sel]) { pulled = sel; mode = 'pull'; step = 1; dirty = true; }
     }
-    const z = mode === 'spin' || mode === 'walk' ? 1.13 : 1; if (abs(z - zoom) > .001) { zoom += (z - zoom) * (REDUCED ? 1 : min(1, dt * 7)); dirty = true; }
+    const free = panel.hidden && !sel, wide = W >= 700, z = mode === 'spin' || mode === 'walk' ? (free && wide ? .7 : 1.13) : 1, k = REDUCED ? 1 : min(1, dt * 5), lw = free && (mode === 'spin' || mode === 'walk') ? 1 : 0;      // left alone, the camera stands back and shows the sky
+    if (abs(z - zoom) > .001) { zoom += (z - zoom) * k; dirty = true; } if (abs(lw - low) > .001) { low += (lw - low) * k; dirty = true; }
     if (abs(roomR - insetR) + abs(roomB - insetB) > .5) { const k = REDUCED ? 1 : min(1, dt * 9); insetR += (roomR - insetR) * k; insetB += (roomB - insetB) * k; dirty = true; } else { insetR = roomR; insetB = roomB; }
     const g = sel ? 1 : 0; if (abs(g - glow) > .01) { glow += (g - glow) * (REDUCED ? 1 : min(1, dt * 6)); dirty = true; } else glow = g;
     if (dirty) { dirty = false; draw(); }
@@ -374,7 +426,7 @@ function film(entering) {
   }
 
   /* pointer: drag to turn, click to pick */
-  let drag = null, settle = true, owed = 0;   // owed = turning asked for while a cut was still sliding back in
+  let down = null, drag = null, settle = true, owed = 0;   // owed = turning asked for while a cut was still sliding back in
   const spot = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   function under(p) {
     const n = mapName(), m = n && map(n); if (!m) return null;
@@ -384,7 +436,6 @@ function film(entering) {
   }
   const hover = (a) => { if (a !== hov) { hov = a; dirty = true; canvas.classList.toggle('hot', !!a); } };
   canvas.addEventListener('pointerdown', (e) => { if (e.button) return; const p = spot(e); drag = null; down = { p, x: e.clientX, id: e.pointerId, far: false }; });
-  let down = null;
   canvas.addEventListener('pointermove', (e) => {
     const p = spot(e);
     if (down) {
@@ -399,7 +450,7 @@ function film(entering) {
     tip.replaceChildren(a === 'hind' ? HIND.name : CUTS[a].name); if (paint && paint.key === 'soft' && CUTS[a]?.t) tip.append(el('small', '', LEVELS[CUTS[a].t])); else if (a !== 'hind') tip.append(el('small', '', things(count(a))));
     tip.style.transform = `translate(${min(W - insetR - tip.offsetWidth - 8, p[0] + 16)}px,${max(8, p[1] - 44)}px)`;
   });
-  const up = (e) => { const d = down; down = null; if (!d) return; if (d.far) { if (mode !== 'pull') { want = round(want); owed = 0; } drag = null; dirty = true; return; } if (e.type === 'pointercancel') return; const a = under(d.p); hover(null); tip.hidden = true; if (a) select(a === sel ? null : a); else if (!panel.hidden) closeMenu(); };
+  const up = (e) => { const d = down; down = null; if (!d) return; if (d.far) { if (mode !== 'pull') { want = round(want); owed = 0; } drag = null; dirty = true; return; } if (e.type === 'pointercancel') return; if (mode === 'walk') { const here = trip.kind === 'graze'; arrive(); fadeIn = 0; if (!here) return; } const a = under(d.p); hover(null); tip.hidden = true; if (a) select(a === sel ? null : a); else if (!panel.hidden) closeMenu(); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', () => { if (!down) { hover(null); tip.hidden = true; } });
   canvas.addEventListener('keydown', (e) => { const d = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (d && (mode === 'spin' || mode === 'apart')) { e.preventDefault(); settle = false; want = round(want) + d; } });
@@ -408,16 +459,17 @@ function film(entering) {
   const B = $('apart'), N = $('names');
   B.onclick = () => { wantApart = !wantApart; settle = true; B.textContent = wantApart ? 'Put it back' : 'Take it apart'; B.setAttribute('aria-pressed', wantApart); fetching(['open-s', 'apart-s'], 'Getting the cuts ready…'); if (sel && FACE[sel] != null) want = near(FACE[sel]); };
   N.onclick = () => { names = !names; N.textContent = names ? 'Hide names' : 'Show names'; N.setAttribute('aria-pressed', names); dirty = true; };
-  $('walk').hidden = !WALK;
-  $('walk').onclick = () => {              // walks out of the picture and comes back in from the other side
-    if (mode === 'walk') return closeMenu();
-    if (wantApart) B.onclick(); closeMenu(); stroll = true; settle = true; if (mode === 'spin' || mode === 'apart') want = near(HERO);
-    fetching(['start-s', 'loop-s', 'stop-s'], 'Getting ready to walk…');
+  $('walk').hidden = $('graze').hidden = !WALK?.moves;
+  const send = (kind, text) => () => {
+    if (mode === 'walk') { if (trip.kind === kind) return closeMenu(); arrive(); }
+    if (wantApart) B.onclick(); closeMenu(); next = kind; settle = true; if (mode === 'spin' || mode === 'apart') want = near(HERO);
+    if (!NEEDS[kind].every(packOf)) { say(text); fetchFor(kind).then(() => { if (NEEDS[kind].every(packOf)) return say(''); next = null; say('That could not load. Check your connection.'); setTimeout(say, 5000, ''); }); }
   };
+  $('graze').onclick = send('graze', 'Finding some good grass…'); $('walk').onclick = send('shed', 'Getting ready to walk…');
   $('turn').onclick = () => { if (mode === 'open') return; settle = false; if (mode === 'pull') owed = TURN; else want = round(want) + TURN; };
 
   cow = {
-    state: () => ({ walking: trip && [trip.i, trip.steps.length, ...trip.steps[trip.i].slice(0, 2), along(trip.steps[trip.i][2]).map(round), trip.steps[trip.i][3]], stroll, tail, mode, at, want, step, sel, pulled, settle }),
+    state: () => ({ walking: trip && [trip.i, trip.steps.length, ...trip.steps[trip.i], along(...trip.steps[trip.i].slice(2)).map(round)], jump(i) { if (trip) { trip.i = min(i, trip.steps.length - 1); dirty = true; } }, kind: trip?.kind, next, calm, stretch, tail, mode, at, want, step, sel, pulled, settle }),
     hover(a) { hover(a); },
     paint() { dirty = true; },
     room() { const open = !panel.hidden, r = stage.getBoundingClientRect(), p = panel.getBoundingClientRect(); roomR = open && !PHONE.matches ? r.right - p.left : 0; roomB = open && PHONE.matches ? r.bottom - p.top : 0; dirty = true; },
@@ -430,7 +482,7 @@ function film(entering) {
   requestAnimationFrame(advance);
   window.cowState = cow.state;
   cow.room(); insetR = roomR; insetB = roomB;
-  if (entering && !selected) setOff(false);
+  if (entering && !selected) setOff('in');
   if (selected) cow.select(selected);
 }
 
@@ -441,8 +493,8 @@ addEventListener('hashchange', () => select(location.hash.slice(1) || null));
 const soon = ENTER ? Promise.race([Promise.all([load('loop-s'), load('stop-s')]).then(() => true, () => false), new Promise((ok) => setTimeout(ok, 3500, false))]) : false;
 Promise.all([load('spin-s'), soon]).then(([, walks]) => {
   $('poster').hidden = false; film(walks); say(''); $('controls').hidden = false; $('cow').classList.add('on'); $('poster').classList.add('off');
-  const sharp = ['spin-l', 'open-s', 'apart-s', 'open-l', 'apart-l'], stroll = WALK ? ['start-s'] : [], tail = WALK?.tail ? ['tail-s'] : [];
-  const rest = SMALL ? tail : [...tail, ...(walks ? ['loop-l', 'stop-l'] : []), ...sharp, ...stroll, ...(WALK ? ['loop-l', 'stop-l', 'start-l'] : []), ...(WALK?.tail ? ['tail-l'] : [])];
+  const sharp = ['spin-l', 'open-s', 'apart-s', 'open-l', 'apart-l'], tail = WALK?.tail ? ['tail-s'] : [];
+  const rest = SMALL ? tail : [...tail, ...(walks ? ['loop-l', 'stop-l'] : []), ...sharp, ...(WALK ? ['loop-l', 'stop-l', 'start-l'] : []), ...(WALK?.tail ? ['tail-l'] : [])];
   return rest.reduce((p, n) => p.then(() => load(n)), Promise.resolve());
 }).catch(() => {
   if (cow) return;
