@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self' https://api.weather.gc.ca; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Beef cuts</title>
-<meta name="description" content="Click a part of the cow to see the cut, how tender it is, how to cook it, and every product made from it.">
+<title>Beef, veal, lamb and poultry cuts</title>
+<meta name="description" content="Tap the cow, the calf, the sheep, the hens, the turkeys, the ducks or the geese to see every cut, how tender it is, and recipes from many kitchens to cook step by step.">
 <meta name="theme-color" content="#5c8a24">
 <link rel="icon" href="cow/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,13 +16,15 @@
 </head>
 <body>
 <main class="stage" id="stage">
-  <h1 class="unseen">Beef cuts</h1>
+  <h1 class="unseen">Beef, veal, lamb, chicken, turkey, duck and goose cuts</h1>
   <div class="sky" id="sky" aria-hidden="true"><canvas id="stars"></canvas><div class="sun" id="sun"></div><div class="clouds" id="clouds"></div></div>
   <div class="field" id="field" aria-hidden="true"></div>
   <img class="poster" id="poster" src="cow/hero.webp" alt="A Hereford cow standing side on" width="1600" height="1000">
   <svg width="0" height="0" aria-hidden="true"><filter id="dry" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="a"/><feColorMatrix in="SourceGraphic" values="0 0 0 0 1  .95 0 0 0 0  0 0 0 0 1  0 0 0 0 1" result="b"/><feBlend in="a" in2="b" mode="darken"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
   <div class="haze" id="haze" aria-hidden="true"></div>
+  <canvas class="herd" id="herd0" aria-hidden="true"></canvas>
   <canvas id="cow" tabindex="0" role="img" aria-label="The cow. Use the left and right arrow keys to turn it. Every cut is also in the menu."></canvas>
+  <canvas class="herd" id="herd1" aria-hidden="true"></canvas>
   <div class="mist" id="mist" aria-hidden="true"></div>
   <canvas id="drops" aria-hidden="true" hidden></canvas>
   <div class="labels" id="labels"></div>
@@ -34,14 +36,18 @@
     <div class="top">
       <div class="controls" id="controls" hidden>
         <button type="button" id="apart" aria-pressed="false">Take it apart</button>
+        <button type="button" id="butcher" aria-pressed="false">Butcher’s view</button>
         <button type="button" id="names" aria-pressed="false">Show names</button>
         <button type="button" id="turn">Turn around</button>
-        <button type="button" id="graze" hidden>Eat grass</button>
-        <button type="button" id="walk" hidden>Walk to the shed</button>
+      </div>
+      <div class="inside" id="inside" hidden>
+        <label for="deep">See inside</label>
+        <input id="deep" type="range" min="0" max="3" step="0.01" value="0">
+        <div class="stops" id="stops"></div>
       </div>
       <p class="now" id="now"></p>
       <label for="q">Find a product or recipe</label>
-      <input id="q" type="search" placeholder="Brisket, langue, goulash…" autocomplete="off">
+      <input id="q" type="search" placeholder="Brisket, poulet, goulash…" autocomplete="off">
     </div>
     <div id="view"></div>
   </section>
@@ -50,8 +56,22 @@
 <script src="data.js"></script>
 <script src="cuts.js"></script>
 <script src="recipes.js"></script>
+<script src="farm.js"></script>
+<script src="world.js"></script>
+<script src="more.js"></script>
+<script src="cook.js"></script>
 <script src="cow/frames.js"></script>
+<script src="cow/close.js"></script>
+<script src="cow/butcher.js"></script>
+<script src="cow/whole.js"></script>
+<script src="cow/inside.js"></script>
+<script src="cow/points.js"></script>
+<script src="anatomy.js"></script>
+<script src="modes.js"></script>
+<script src="cow/herd.js"></script>
+<script src="cow/land.js"></script>
 <script src="sky.js"></script>
+<script src="herd.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

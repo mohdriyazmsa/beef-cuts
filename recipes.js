@@ -1,5 +1,5 @@
 /* A recipe for every product. Written by hand; edit the words here.
- * All kosher: no milk, butter, cheese or fish with the meat.
+ * Written for a kosher kitchen: no milk, butter, cheese or fish with the meat. modes.js changes the words for halal and regular.
  *
  * [ cut or '*', words in the product name, title, serves, time, how you know it is ready, ingredients (;), steps (|) ]
  * The first line that fits a product wins. The last lines catch new products that have no recipe of their own yet.

@@ -11,7 +11,7 @@ const LAT = 45.5, LON = -73.57, API = 'https://api.weather.gc.ca/collections/', 
 const { sin, cos, tan, asin, acos, atan2, min, max, abs, round, random, PI } = Math;
 const $ = (id) => document.getElementById(id), stage = $('stage'), STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SMALL = min(innerWidth, innerHeight) < 600 || !!navigator.connection?.saveData;
-const asked = new URLSearchParams(location.search), HORIZON = .314, DEGREE = 1.463 * tan(RAD);    // in the land picture: where the horizon is, and the size of one degree
+const asked = new URLSearchParams(location.search), HORIZON = .300, DEGREE = 1.045 * tan(RAD);    // in the land picture: where the horizon is, and the size of one degree
 const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 
 /* ---- clock ---- */
@@ -58,7 +58,7 @@ async function ask() {
 }
 
 /* ---- which land pictures to show ---- */
-const season = () => { const m = month(); return wx.ground >= 1 || wx.snow > .5 ? 'snow' : m > 4 && m < 10 ? 'summer' : m === 10 ? 'autumn' : m === 4 ? 'autumn' : 'bare'; };
+const season = () => { const m = month(); return wx.ground >= 1 || wx.snow > .5 ? 'snow' : m > 4 && m < 10 ? 'summer' : m === 10 ? 'autumn' : 'bare'; };
 const field = $('field'), shown = [];        // at most two at a time: the lower one, and one fading over it
 const url = (n) => `cow/land/${n}${SMALL ? '-s' : ''}.webp`;
 function plate(slot, name, look, opacity) {
@@ -102,6 +102,7 @@ function paint() {
   /* how the cow should look in this light */
   const k = night, c = step(-8, 6, e), shine = k * (1 - heavy) * step(0, 8, now_.moon.alt);          // moonlight along its back
   document.documentElement.style.setProperty('--cow', `${!SMALL && k < .02 && (S === 'snow' || S === 'bare') ? 'url(#dry) ' : ''}brightness(${mix(.33, mix(1, .86, max(heavy, low * 1.5)), c).toFixed(2)}) contrast(${(1 + low * .12).toFixed(2)}) saturate(${mix(.62, mix(1, .88, heavy), c).toFixed(2)})`);
+  document.documentElement.style.setProperty('--lit', `${!SMALL && (S === 'snow' || S === 'bare') ? 'url(#dry) ' : ''}brightness(${mix(.80, mix(1, .92, max(heavy, low * 1.5)), c).toFixed(2)}) contrast(1) saturate(${mix(.88, 1, c).toFixed(2)})`);          // held up to a lantern, to look at the cuts after dark
   window.LIGHT = { tint: k > .02 ? `rgba(24,48,110,${(k * .34).toFixed(2)})` : low > .02 ? `rgba(255,140,50,${(low * .09).toFixed(2)})` : null, faint: heavy > .5 || e < 9, rim: low > .03 ? [morning ? -1 : .55, +(low * .85).toFixed(2)] : shine > .05 ? [now_.moon.az < 0 ? -1 : .55, +shine.toFixed(2), '150,185,255'] : null }; window.dispatchEvent(new Event('light'));
 }
 function drop(slot) { if (shown[slot]) { shown[slot].remove(); shown[slot] = null; } }

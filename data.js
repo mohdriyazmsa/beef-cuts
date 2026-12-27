@@ -1010,6 +1010,641 @@ window.BEEF = {
 "n": "Mock Tongue"
 }
 ],
+"chicken-leg": [
+{
+"n": "Bottoms 1/2 Skinless",
+"f": "Cuisses De Poulet Sans Peau - Coupées En Deux",
+"i": 0
+},
+{
+"n": "Chicken Drumstick",
+"f": "Pilons De Poulet",
+"i": 1
+},
+{
+"n": "Chicken Legs",
+"i": 2
+},
+{
+"n": "Chicken Legs - Family Pack",
+"f": "Cuisses De Poulet - Format Vrac",
+"i": 3
+},
+{
+"n": "Chicken Legs Cut In Half",
+"f": "Cuisses De Poulet Coupées En Deux",
+"i": 4
+},
+{
+"n": "Chicken Legs Family",
+"f": "Cuisses De Poulet - Format Familial",
+"i": 5
+},
+{
+"n": "Chicken Lollipops",
+"f": "Sucettes De Poulet",
+"i": 6
+},
+{
+"n": "Chicken Rib Steak",
+"f": "Côtelette De Poulet",
+"i": 7
+},
+{
+"n": "Drumsticks Family Pack",
+"f": "Pilons De Poulet Paquet Familial",
+"i": 8
+},
+{
+"n": "Drumsticks Skinned",
+"f": "Pilons De Poulet Sans Peau",
+"i": 9
+},
+{
+"n": "Skinless Legs",
+"f": "Cuisses De Poulet Sans Peau",
+"i": 10
+},
+{
+"n": "Skinless Legs, 2 pieces",
+"i": 11
+},
+{
+"n": "Skinless Lollipops",
+"f": "Sucettes De Poulet Sans Peau",
+"i": 12
+},
+{
+"n": "Zeroah Drum"
+}
+],
+"chicken-breast": [
+{
+"n": "Bulk Chicken Breast",
+"f": "Poitrine De Poulet En Vrac",
+"i": 0
+},
+{
+"n": "Butterflied Cutlets",
+"f": "Poitrine De Poulet En Portefeuille",
+"i": 1
+},
+{
+"n": "Chicken Breast Bone In",
+"i": 2
+},
+{
+"n": "Chicken Breast No Skin",
+"f": "Poitrine De Poulet Sans Peau Avec OS",
+"i": 3
+},
+{
+"n": "Chicken Cutlets",
+"i": 4
+},
+{
+"n": "Chicken Cutlets 1/2",
+"f": "Poitrine De Poulet 1/2",
+"i": 5
+},
+{
+"n": "Chicken Fingers",
+"f": "Bâtonnets De Poulet",
+"i": 6
+},
+{
+"n": "Chicken Nuggets",
+"f": "Nuggets De Poulet",
+"i": 7
+},
+{
+"n": "Chicken Scaloppini",
+"i": 8
+},
+{
+"n": "Chicken Tenderloins",
+"f": "Filet de Poitrine De Poulet",
+"i": 9
+},
+{
+"n": "Family Pack Chicken Breast",
+"f": "Poitrine De Poulet Familial",
+"i": 10
+},
+{
+"n": "Pickled White Chicken Roll",
+"f": "Roulé De Poulet Mariné"
+}
+],
+"chicken-bones": [
+{
+"n": "Chicken Bones",
+"f": "Os De Poulet",
+"i": 0
+},
+{
+"n": "Netted Chicken Bones",
+"f": "Os de Poulet En Filet",
+"i": 1
+}
+],
+"chicken-thigh": [
+{
+"n": "Chicken Capons",
+"f": "Chapons De Poulet",
+"i": 0
+},
+{
+"n": "Chicken Shawarma",
+"f": "Shawarma De Poulet",
+"i": 1
+},
+{
+"n": "Chicken Stew Dark",
+"f": "Poulet Pour Ragoût",
+"i": 2
+},
+{
+"n": "Chicken Thighs",
+"f": "Hauts De Cuisse De Poulet",
+"i": 3
+},
+{
+"n": "Dark Chicken Cutlets",
+"f": "Escalopes De Poulet Foncées",
+"i": 4
+},
+{
+"n": "Dark Chicken Roll",
+"f": "Roulé De Poulet",
+"i": 5
+},
+{
+"n": "Mini Capons",
+"f": "Mini Chapons De Poulet",
+"i": 6
+},
+{
+"n": "Pargiyot",
+"f": "Cuisse Désossée Sans Peau",
+"i": 7
+},
+{
+"n": "Pickled Dark Chicken Roll",
+"f": "Roulé De Poulet Mariné",
+"i": 8
+},
+{
+"n": "Skinless Chicken Thighs",
+"f": "Hauts De Cuisse De Poulet Sans Peau",
+"i": 9
+}
+],
+"chicken-whole": [
+{
+"n": "Chicken Cut In 4",
+"f": "Quartiers De Poulet",
+"i": 0
+},
+{
+"n": "Chicken Cut In 8",
+"f": "Poulet Coupé En 8 Morceaux",
+"i": 1
+},
+{
+"n": "Chicken Skinned",
+"f": "Poulet Sans Peau",
+"i": 2
+},
+{
+"n": "Cornish Hens",
+"f": "Poulettes Cornish"
+},
+{
+"n": "Pickled Chicken",
+"f": "Poulet Mariné"
+},
+{
+"n": "Skinless Chicken Cut In 4",
+"f": "Poulet Sans Peau Coupé En 4 Morceaux",
+"i": 3
+},
+{
+"n": "Skinless Chicken Cut In 8",
+"f": "Poulet Sans Peau Coupé En 8 Morceaux",
+"i": 4
+},
+{
+"n": "Spatchcock Chicken",
+"f": "Poulet Ouvert à Plat",
+"i": 5
+},
+{
+"n": "Whole Chicken",
+"f": "Poulet Entier",
+"i": 6
+}
+],
+"chicken-wing": [
+{
+"n": "Chicken Drumettes",
+"f": "Manchons D'ailes De Poulet",
+"i": 0
+},
+{
+"n": "Chicken Wings",
+"f": "Ailes De Poulet",
+"i": 1
+},
+{
+"n": "Chicken Wings Family Pack",
+"i": 2
+},
+{
+"n": "Clean Wings Cut In 1/2",
+"f": "Ailes Coupées En 1/2",
+"i": 3
+},
+{
+"n": "Frenched Chicken Drumettes",
+"f": "Manchons D'ailes De Poulet Manchonnés",
+"i": 4
+},
+{
+"n": "Skinless Drumettes",
+"f": "Manchons D'ailes De Poulet Sans Peau",
+"i": 5
+},
+{
+"n": "Zeroah Wing"
+}
+],
+"chicken-giblets": [
+{
+"n": "Chicken Liver",
+"f": "Foie De Poulet",
+"i": 0
+},
+{
+"n": "Chicken Stomach",
+"i": 1
+}
+],
+"chicken-neck": [
+{
+"n": "Chicken Necks",
+"f": "Cou De Poulet",
+"i": 0
+},
+{
+"n": "Helzel",
+"i": 1
+},
+{
+"n": "Zeroah Neck"
+}
+],
+"chicken-mince": [
+{
+"n": "Minced Chicken Dark",
+"f": "Poulet Hachée ( Viande Brune)",
+"i": 0
+},
+{
+"n": "Minced Chicken Family Pack",
+"f": "Poulet Haché Pack familial",
+"i": 1
+},
+{
+"n": "Minced Chicken White",
+"f": "Poulet Haché ( Viande Blanche )",
+"i": 2
+},
+{
+"n": "Minced Dark Chicken Family"
+}
+],
+"lamb-brisket": [
+{
+"n": "Boneless Lamb Brisket",
+"f": "Poitrine D'Agneau Désossée",
+"i": 0
+},
+{
+"n": "Boneless Lamb Brisket Roll Sliced",
+"f": "Rôti De Poitrine D'Agneau Désossé Et Tranché"
+},
+{
+"n": "Lamb Brisket",
+"f": "Poitrine D'Agneau",
+"i": 1
+},
+{
+"n": "Lamb Riblets",
+"f": "Côtelettes D'Agneau (Petites)",
+"i": 2
+}
+],
+"lamb-shoulder": [
+{
+"n": "Boneless Lamb Shoulder",
+"f": "Épaule D'Agneau Désossée"
+},
+{
+"n": "Lamb Roll Pickled",
+"f": "Rôti D'Agneau Mariné"
+},
+{
+"n": "Lamb Shoulder",
+"f": "Épaule D'Agneau",
+"i": 0
+},
+{
+"n": "Lamb Stew Boneless",
+"f": "Ragoût D'Agneau Désossé"
+},
+{
+"n": "Lamb Stew Boneless (From Shoulder)",
+"f": "Ragoût D'Agneau Désossé"
+}
+],
+"lamb-neck": [
+{
+"n": "Lamb Neck",
+"f": "Cou D'Agneau",
+"i": 0
+},
+{
+"n": "Lamb Stew Bone In (From Neck)",
+"f": "Ragoût D'Agneau Avec Os",
+"i": 1
+}
+],
+"lamb-rack": [
+{
+"n": "Frenched Rack Of Lamb",
+"f": "Carré D'Agneau Français",
+"i": 0
+},
+{
+"n": "Lamb Chop 1st Cut",
+"f": "Côtelettes D'Agneau 1er Choix",
+"i": 1
+},
+{
+"n": "Lamb Chops 2nd Cut",
+"f": "Côtelettes D'Agneau 2e Choix",
+"i": 2
+}
+],
+"lamb-other": [
+{
+"n": "Lamb Fat",
+"f": "Graisse D'Agneau"
+},
+{
+"n": "Lamb Forequarter",
+"f": "Quartier Avant D'Agneau"
+},
+{
+"n": "Minced Lamb",
+"f": "Agneau Haché",
+"i": 0
+}
+],
+"lamb-shank": [
+{
+"n": "Lamb Shank",
+"f": "Jarret D'Agneau",
+"i": 0
+}
+],
+"turkey-breast": [
+{
+"n": "Boneless Skinless Turkey Breast",
+"f": "Poitrine Désossée Sans Peau",
+"i": 0
+},
+{
+"n": "Boneless Turkey Breast",
+"f": "Poitrine De Dinde Désossée",
+"i": 1
+},
+{
+"n": "Skinless Turkey Breast",
+"f": "Poitrine De Dinde Sans Peau",
+"i": 2
+},
+{
+"n": "Turkey Breast",
+"f": "Poitrine De Dinde",
+"i": 3
+},
+{
+"n": "Turkey Fillet",
+"f": "Filet De Dinde",
+"i": 4
+},
+{
+"n": "Turkey Scallopini",
+"f": "Escalopes De Dinde",
+"i": 5
+}
+],
+"turkey-roll": [
+{
+"n": "Dark Turkey Roll",
+"f": "Rôti De Dinde Brune",
+"i": 0
+},
+{
+"n": "Pickled Turkey Roll",
+"f": "Rôti De Dinde Mariné",
+"i": 1
+},
+{
+"n": "White Turkey Roll",
+"f": "Rôti De Dinde Blanche",
+"i": 2
+}
+],
+"duck-whole": [
+{
+"n": "Duck",
+"f": "Canard",
+"i": 0
+}
+],
+"turkey-mince": [
+{
+"n": "Minced Turkey",
+"f": "Dinde Hachée",
+"i": 0
+},
+{
+"n": "Minced Turkey Dark",
+"f": "Dinde Hachée ( Viande Brune )",
+"i": 1
+}
+],
+"turkey-leg": [
+{
+"n": "Skinless Turkey Leg",
+"f": "Cuisse De Dinde Sans Peau",
+"i": 0
+},
+{
+"n": "Sliced Turkey Drumstick",
+"f": "Pilons De Dinde Tranchés",
+"i": 1
+},
+{
+"n": "Turkey Drumstick",
+"f": "Pilons De Dinde",
+"i": 2
+},
+{
+"n": "Turkey Leg",
+"f": "Cuisse De Dinde",
+"i": 3
+},
+{
+"n": "Turkey Steak",
+"f": "Steak De Dinde",
+"i": 4
+},
+{
+"n": "Turkey Stew",
+"f": "Ragoût De Dinde",
+"i": 5
+}
+],
+"turkey-neck": [
+{
+"n": "Turkey Bones",
+"f": "Os De Dinde",
+"i": 0
+},
+{
+"n": "Turkey Neck",
+"i": 1
+},
+{
+"n": "Turkey Round Bones",
+"f": "Os Ronds De Dinde",
+"i": 2
+},
+{
+"n": "Turkey Stomach",
+"f": "Estomac De Dinde",
+"i": 3
+}
+],
+"turkey-wing": [
+{
+"n": "Turkey Wings",
+"f": "Ailes De Dinde",
+"i": 0
+}
+],
+"turkey-whole": [
+{
+"n": "Whole Turkey",
+"f": "Dinde Entière",
+"i": 0
+}
+],
+"veal-breast": [
+{
+"n": "Boneless Veal Brisket",
+"f": "Poitrine De Veau Désossée"
+},
+{
+"n": "Pickled Veal Brisket",
+"f": "Poitrine De Veau Marinée"
+},
+{
+"n": "Veal Brisket With Pocket",
+"f": "Poitrine De Veau Avec Poche"
+},
+{
+"n": "Veal Ribs",
+"f": "Côtes De Veau"
+}
+],
+"veal-shoulder": [
+{
+"n": "Veal Minced",
+"f": "Veau Haché"
+},
+{
+"n": "Veal Minute Roast",
+"f": "Rôti Minute De Veau"
+},
+{
+"n": "Veal Minute Steak"
+},
+{
+"n": "Veal Pepper Steak"
+},
+{
+"n": "Veal Pickled Roll",
+"f": "Rôti De Veau Mariné"
+},
+{
+"n": "Veal Roll",
+"f": "Rôti De Veau"
+},
+{
+"n": "Veal Scaloppini"
+},
+{
+"n": "Veal Shoulder Roast",
+"f": "Rôti D'Épaule De Veau"
+},
+{
+"n": "Veal Stew",
+"f": "Ragoût De Veau"
+}
+],
+"veal-rack": [
+{
+"n": "1st Cut Veal Chop",
+"f": "Côtelettes De Veau 1er Choix"
+},
+{
+"n": "2nd Cut Veal Chop",
+"f": "Côtelettes De Veau 2e Choix"
+},
+{
+"n": "Veal Rack",
+"f": "Carré De Veau"
+}
+],
+"veal-bones": [
+{
+"n": "Veal Bones",
+"f": "Os De Veau"
+},
+{
+"n": "Veal Knee Bone",
+"f": "Os De Genou De Veau"
+}
+],
+"veal-shank": [
+{
+"n": "Veal Kolochel",
+"f": "Jarret De Veau"
+},
+{
+"n": "Veal Osso Bucco"
+}
+],
+"veal-offal": [
+{
+"n": "Veal Sweetbreads"
+}
+],
 "neck": [
 {
 "n": "Beef Neck Bones",
